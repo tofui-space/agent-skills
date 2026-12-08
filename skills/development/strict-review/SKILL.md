@@ -23,6 +23,7 @@ description: "Strict, evidence-based review of code changes or a software design
   10. Report
 - Exit criteria
 - Severity
+- What may block
 - Readiness mode
 - Follow-up mode
 - Without separate contexts
@@ -31,12 +32,13 @@ description: "Strict, evidence-based review of code changes or a software design
 ## What strict means here
 
 A strict review is not a harsher one and does not aim at more findings.
-It differs from an ordinary review in four ways:
+It differs from an ordinary review in five ways:
 
 1. Every finding carries evidence and has survived an attempt to refute it.
 2. The review says what it did not examine, so that silence is never read as approval.
 3. It ends when stated criteria are met, not when the reviewer runs out of ideas.
 4. It uses the project's review ledger, when there is one, to decide where to look, without letting the ledger decide what it sees.
+5. It blocks work only for what the work causes, and it keeps to the positions it has already taken.
 
 A review with no findings is a valid result.
 Never add a finding to look thorough: an invented finding costs the author time and teaches them to ignore the next real one.
@@ -73,7 +75,7 @@ As the one exception to the first line, a follow-up on fixes the reviewer made i
 Record before reading anything in depth.
 In design mode, read only the header and the sections that state goals, non-goals, constraints, the decision and the main uses. When no section states one of these, look for it in the headings only; the rest waits for step 2.
 
-- **Target and scope**: what is reviewed; the paths in scope; the paths left out on purpose; the paths read only as evidence, such as an unchanged definition the scope depends on, or the existing system a design describes.
+- **Target and scope**: what is reviewed; the paths in scope; the paths left out on purpose; the paths read only as evidence, such as an unchanged definition the scope depends on, or the existing system a design describes. For a change, the scope is the diff from its merge base with the target branch to the work's commit. List its commits (`git log --oneline <base>..<work>`); when the list holds commits that are not the work's, such as a stale base or a merge of the target branch, correct the base before going on. Read files at the work's commit (`git show <commit>:<path>`, or a worktree of it), never from a working tree that holds other changes.
 - **Reference point**: the commit of the work and of its base. For a document: its version and date, the commit it was read at, and the commit of the existing system it is compared with; say when the document's date and the commit disagree.
 - **Independence**: whether the reviewer wrote any of the work, and whether separate contexts are available: a tool that starts a fresh agent which can open and search the files in scope where they are. An agent in another container, or one given a pasted copy, does not count: it cannot search beyond what it was given. Without such a tool, read "Without separate contexts" now.
 - **A named suspicion**: record it here; step 2 checks it. With separate contexts, keep it out of the passes' instructions.
@@ -197,6 +199,7 @@ The review is complete when all of these hold:
 - Every file in scope was read in full, or is listed as not examined with the reason.
 - Every check from the brief has a result line.
 - Every candidate is confirmed, rejected or unresolved; in design mode, it may also be a question or a gap.
+- Every finding that would block passed the four questions in "What may block".
 - The report states the reference point, the independence of the reviewer, whether the passes ran in separate contexts, and the entry evidence.
 
 ## Severity
@@ -214,6 +217,21 @@ An unresolved or rejected candidate carries the severity it would have if confir
 
 Do not attach a confidence number.
 The verification state from step 7 says how sure the review is, and it rests on evidence, not on self-assessment.
+
+## What may block
+
+A finding blocks the work only when the work is the reason for it.
+A block the author could not have avoided costs a round of work and teaches the author to argue with reviews instead of reading them.
+
+Before the verdict, test every finding that would block (a confirmed high, or a medium where mediums block) with these four questions.
+A finding that fails one is still reported, in the section the question names, and the verdict does not count it as blocking.
+
+1. **Does the change cause it?** Take the same trigger to the base, in a separate worktree. When the same consequence occurs there, the defect is pre-existing and goes under "Pre-existing findings". It blocks only for what the change adds: a path the change makes reachable, a consequence it makes worse, or a new place it copies the defect to. The finding names that part.
+2. **Is it in the work?** Its evidence lies in the diff between the base and the work's commit, or in code that diff newly reaches. For something missing, the work must be what needs it: a new path without handling, not an old one. Evidence found only in uncommitted changes or another branch goes under "Outside the scope".
+3. **Could the author have avoided it?** Some implementation that meets the stated requirements avoids it, so "A fix must" names a condition that can hold. When every reasonable option draws the same objection, it is a trade-off: in code, list it under "Unresolved" with the choice the author has to make; in a design, it is a question for the author or a sensitivity point. When a stated requirement picks one side, the other side is a finding.
+4. **Does it agree with what this review and earlier reviews of this work said?** Two findings whose "A fix must" lines cannot both hold become one finding or a question. A finding that reverses an earlier position (a request or an acceptance in an earlier round, a finding the ledger holds as rejected or dismissed) is raised only with evidence that position did not have, or when a premise it rested on no longer holds. It names the earlier position and what is new, says that the review changed its position, and then blocks as its severity says. Otherwise it is not raised: list it under "Earlier findings in scope" when the ledger holds the earlier position (step 8), and under "Raised and refuted" with the earlier position as the refuting evidence when it does not.
+
+In design mode, questions 1 and 2 apply only to a revision of a design reviewed before; there they ask whether the revision causes the finding.
 
 ## Readiness mode
 
@@ -241,7 +259,7 @@ A fix is a claim until it is verified.
 
 1. Scope the run to the fixes and the findings they address.
 2. For each finding: confirm that the original evidence no longer holds, and state how. Where the state before the fix can be reproduced, show the failure there first.
-3. Read each fix for new defects, with the method above at the size of the fix.
+3. Read each fix for new defects, with the method above at the size of the fix. A defect in code the earlier round reviewed and the fixes did not touch is that round's miss: report it under its own heading, marked as missed by the review. It blocks only when it is high, and it does not count as raised by this round in step 5.
 4. Report each finding as fixed, partly fixed with what remains, or not fixed.
 5. Stop and hand the decision to the user when the same finding is still open after three follow-up rounds, or when a round raises more findings than it closes. Further rounds will not converge; a decision about the design is needed.
 

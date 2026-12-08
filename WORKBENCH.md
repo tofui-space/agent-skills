@@ -678,7 +678,7 @@ Not run: Arm64, macOS, a release build, evals, description optimization; no seco
 
 ### strict-review
 
-`development` · drafted 2026-12-08 · body 3965w · description 140w (793 characters) · has `references/` (4 files)
+`development` · drafted 2026-12-08 · body 4585w · description 140w (793 characters) · has `references/` (4 files)
 
 A review method for code changes and software designs, with four modes: Code, Design, Follow-up, Readiness. Ten steps: entry, understand, build the brief from the project's review record and set it aside, independent passes, targeted pass from the record, sibling sweep, refute, reconcile with the record, record, report.
 
@@ -703,6 +703,8 @@ Handoff with the next steps: `docs/handoffs/2026-12-08-strict-review-skills-1.md
 **Final review (2026-12-08):** `skill-final-review` in a fresh agent: 13 blocking, 9 non-blocking. The author chose to apply all of them; applied. Report: `final-review-strict-review.md` in the trials folder. The main changes: precedence against other skills and against a request to fix; partial authorship is reviewed, not only Readiness; Readiness has a boundary and a rule for a failing check; a suspicion the user names is checked at the end of step 2 and opens the verdict; ask before checks that write outside the working tree; a check that already fails at the base does not block; the small-document limit is about 2,500 words; the anchor rule is stated once, at step 8; the guard table is removed; "ledger" names the store throughout; anti-triggers for UI design, requirements interviews and skill files.
 
 **Re-check (2026-12-08):** fronts 1 and 2 on the changes since the final review, in a fresh agent: 19 blocking across both skills, nearly all introduced by those fixes. All applied. For this skill: a suspicion is checked in every mode and its state after step 7 opens every report; partial authorship gets Readiness without edits; step 8 matches rejected candidates too and records a matched candidate on the existing finding; "project commands" names the project's tests, lint and build, and "check" means a ledger check only; asking depends on what a command's configuration names; a failure at the base means the same tests and messages, in a worktree; Readiness reruns at most twice. Report: `final-review-recheck.md`. No further review round was run.
+
+**Blocking guard (asked by the author, 2026-12-08):** a review must not block work for something true either way, for changes outside the diff, or by contradicting an earlier position. Added as the section "What may block": four questions every would-be blocking finding must pass (does the change cause it, checked at the base; is it in the work; could the author have avoided it; does it agree with this review's other findings and earlier positions, a reversal needing new evidence). Step 1 now checks that the diff holds only the work's commits and reads files at the work's commit; a defect found in a follow-up on untouched code is reported as the earlier round's miss. The four questions are the drafting session's form of the author's request; not yet confirmed. Not reviewed by a fresh agent.
 
 **Size (2026-12-08):** `quick_validate` valid; privacy scan clean with no denylist loaded. Seal report given before the final review.
 

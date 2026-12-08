@@ -38,6 +38,7 @@ These rules are this skill's own design. They follow from the research above and
 - The brief is built before the independent passes and first used after them.
 - Work written by the reviewer gets a readiness check and not a review; when it wrote part, the rest is reviewed.
 - A suspicion the user names is checked first, as its own item, and its state opens the verdict.
+- A finding blocks only when the change causes it, it lies in the work, the author could have avoided it, and it agrees with this review's other findings and earlier positions; a reversal needs new evidence.
 - One finding is one mechanism at one anchor; the same mechanism at another anchor is a separate finding of the same class. The anchor is where the mechanism is stated; a place that only relies on it is a searched sibling, not another anchor.
 - The size limits for a small scope (about 200 changed lines, about 2,500 words) and the number of passes run under them.
 - The design end states "question for the author" and "gap", and the rule that a candidate turning on both a missing fact and a missing decision is a question.

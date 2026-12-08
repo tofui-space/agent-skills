@@ -117,7 +117,7 @@ When nothing could be run, say so in the report's basis; findings then rest on r
 ## Pre-existing defects
 
 A defect that was present at the base of the change is recorded with `pre_existing` set, and goes in its own section of the report.
-It moves to the main findings only when the change depends on it for correctness, or makes it reachable or worse.
+It moves to the main findings only when the change depends on it for correctness, or makes it reachable or worse, and then only for that part ("What may block" in SKILL.md, question 1).
 Do not drop it: the ledger needs it, and the next change to that file will meet it.
 A review of a module at one commit, with no change, has no pre-existing findings; leave the flag out.
 

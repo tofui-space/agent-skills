@@ -41,7 +41,7 @@ Leave out a section that has no content, except "Not examined": write "Nothing i
 
 ## Pre-existing findings
 
-<code review of a change only: confirmed findings present at the base of the change>
+<code review of a change only: confirmed findings whose consequence occurs at the base too; each says what, if anything, the change adds>
 
 ## Unresolved
 
@@ -88,7 +88,7 @@ Design mode adds, after "Unresolved":
 <decisions a pass examined and found sound: the decision quoted and located, and what was checked>
 ```
 
-**What blocks.** Confirmed high findings block.
+**What blocks.** Confirmed high findings block when they pass the four questions in "What may block" of SKILL.md. Pre-existing findings, findings outside the scope, trade-offs, and reversals without new evidence never block; the verdict may name them, without calling them blocking.
 A medium blocks only when the user or the project's rules say that mediums block; otherwise the verdict names it without calling it blocking.
 With several blocking findings, name them by identifier in the verdict and leave the descriptions to their blocks.
 
