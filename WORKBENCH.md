@@ -702,7 +702,7 @@ Not run: Arm64, macOS, a release build, evals, description optimization; no seco
 
 ### strict-review
 
-`development` · drafted 2026-12-08 · body 4585w · description 140w (793 characters) · has `references/` (4 files)
+`development` · drafted 2026-12-08 · body 3909w · description 140w (793 characters) · has `references/` (6 files)
 
 A review method for code changes and software designs, with four modes: Code, Design, Follow-up, Readiness. Ten steps: entry, understand, build the brief from the project's review record and set it aside, independent passes, targeted pass from the record, sibling sweep, refute, reconcile with the record, record, report.
 
@@ -730,6 +730,8 @@ Handoff with the next steps: `docs/handoffs/2026-12-08-strict-review-skills-1.md
 
 **Blocking guard (asked by the author, 2026-12-08):** a review must not block work for something true either way, for changes outside the diff, or by contradicting an earlier position. Added as the section "What may block": four questions every would-be blocking finding must pass (does the change cause it, checked at the base; is it in the work; could the author have avoided it; does it agree with this review's other findings and earlier positions, a reversal needing new evidence). Step 1 now checks that the diff holds only the work's commits and reads files at the work's commit; a defect found in a follow-up on untouched code is reported as the earlier round's miss. The four questions are the drafting session's form of the author's request; not yet confirmed. Not reviewed by a fresh agent.
 
+**Token cuts (2026-12-08):** Readiness mode moved to `references/readiness.md`, and the ledger detail of steps 5, 8 and 9 to `references/ledger.md`; each loads only when used. The body went from about 6,400 to about 5,500 tokens (estimated at four characters per token).
+
 **Size (2026-12-08):** `quick_validate` valid; privacy scan clean with no denylist loaded. Seal report given before the final review.
 
 **Left:** confirm the drafting choices above; a trial with separate contexts; land.
@@ -738,7 +740,7 @@ Handoff with the next steps: `docs/handoffs/2026-12-08-strict-review-skills-1.md
 
 ### findings-ledger
 
-`development` · drafted 2026-12-08 · body 3196w · description 148w (834 characters) · has `references/` (2 files), `scripts/ledger.py` (1329 lines), `assets/README.md`
+`development` · drafted 2026-12-08 · body 2575w · description 148w (834 characters) · has `references/` (3 files), `scripts/ledger.py` (1329 lines), `assets/README.md`
 
 Sets up and maintains a project's review record in `review-ledger/`: `findings.jsonl` and `runs.jsonl` as append-only event logs, `checks.md` with one block per defect class, and the tool `ledger.py`. Tasks: set up, record, triage, follow-up, miss, learn. The learn task turns confirmed and missed findings into checks that later reviews must run.
 
@@ -761,5 +763,7 @@ Sets up and maintains a project's review record in `review-ledger/`: `findings.j
 **Final review (2026-12-08):** `skill-final-review` in a fresh agent: 11 blocking, 12 non-blocking. The author chose to apply all except NB9 (keep the two guardrails) and NB6 (covered by NB5); applied. Report: `final-review-findings-ledger.md` in the trials folder. The main changes: Follow-up runs only when no review method is running; the directory is always named `review-ledger/`; every reproduction runs in a worktree or scratch copy; a miss that makes a rejected, retired or mechanized check mandatory asks the user; `independent` defined once; `stale` runs after every write; Record confirms matched open findings and moves unseen ones to `absent`; the concurrent-identifier claim corrected and `check` reports duplicates; `regressed` may move to `absent`; a string `then` is refused; `brief` reads a `Store:` line in `checks.md`, and carried classes are written `active` on the user's yes.
 
 **Re-check (2026-12-08):** see strict-review. For this skill: the ask-first rule covers shared state, not worktrees; Follow-up runs only when the user asks to verify a fix and not for a re-review; `absent` only when a reproduction ran and did not show the defect; a verification moves an open finding (README rule 4); duplicate identifiers stop every command; a follow-up run with no passes does not count as covering a miss; a store block is copied on a miss and is not hidden by a project candidate; `learn` does not re-propose `mandatory` after the user changed the status.
+
+**Token cuts (2026-12-08):** the Miss task moved to `references/miss.md`, read only for a miss. The body went from about 4,600 to about 3,700 tokens; the README (about 5,100) is still read on every use.
 
 **Left:** confirm the drafting choices above; decide whether `ledger.py` gets a test suite; land.
