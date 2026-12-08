@@ -1,6 +1,6 @@
 ---
 name: strict-review
-description: "Review code changes or a software design under a fixed procedure: evidence for every finding, a separate attempt to refute each one, a stated list of what was not examined, and use of the project's record of earlier findings to decide where to look. Use for any request to review, audit or check a diff, branch, commit, pull request, file or module; to review a design document, spec, decision record, RFC, interface or data model; to re-review after fixes; or on 'is this ready to merge', 'what did I miss', 'review this before I send it', 'strict review'. Also use before work written in this session is committed, pushed or sent to someone else's review, to produce the evidence that it is ready. Do NOT use when the user names another review method or command, for copy editing or prose style, or for a question about one snippet."
+description: "Strict, evidence-based review of code changes or a software design. Use for any request to review, audit or check a diff, branch, commit, pull request, file or module; to review a design document, spec, decision record, RFC, API or module interface, or data model; to re-review after fixes; or on 'is this ready to merge', 'what did I miss', 'review this before I send it', 'strict review'. Also use before work written in this session is committed, pushed or sent to someone else's review, to produce the evidence that it is ready. Do NOT use when the user names another review method or command, for copy editing or prose style, for a question about one snippet, for visual or UI design, for a requirements interview on a spec still being written, or to review an agent skill or prompt file."
 ---
 
 # Strict review
@@ -18,14 +18,13 @@ description: "Review code changes or a software design under a fixed procedure: 
   5. Targeted pass
   6. Sibling sweep
   7. Refute
-  8. Reconcile with the record
+  8. Reconcile with the ledger
   9. Record
   10. Report
 - Exit criteria
 - Severity
 - Readiness mode
 - Follow-up mode
-- What the reviewer guards against in itself
 - Without separate contexts
 - Reference files
 
@@ -37,7 +36,7 @@ It differs from an ordinary review in four ways:
 1. Every finding carries evidence and has survived an attempt to refute it.
 2. The review says what it did not examine, so that silence is never read as approval.
 3. It ends when stated criteria are met, not when the reviewer runs out of ideas.
-4. It uses the record of earlier reviews to decide where to look, without letting that record decide what it sees.
+4. It uses the project's review ledger, when there is one, to decide where to look, without letting the ledger decide what it sees.
 
 A review with no findings is a valid result.
 Never add a finding to look thorough: an invented finding costs the author time and teaches them to ignore the next real one.
@@ -46,21 +45,24 @@ Never add a finding to look thorough: an invented finding costs the author time 
 
 An explicit instruction from the user about scope, depth or report format overrides the defaults here.
 Where the project has its own rules for review evidence, the stricter rule applies.
-The reviewer does not change the work under review: no edits, no fixes, no cleanup.
+Against other skills: this skill governs the method and the report's sections; a skill that shapes prose governs the wording around them. A test-quality skill's verdicts enter the Tests as evidence pass as candidates. No tool is installed for another skill without the user's yes.
+In Code, Design and Follow-up mode the reviewer does not change the work under review: no edits, no fixes, no cleanup. When the user also asked for fixes, make them after the report is delivered, as a separate task; checking them is Follow-up mode.
 Running the work (its tests, a script in a scratch directory) is allowed when it leaves the working tree as it was: no changed file and no new one. Switch off caches that write into the tree, such as Python bytecode, or run a scratch copy. In design mode the same holds for the existing system the design describes.
-The only write is the record at step 9. It goes to a checkout of the base branch, as the ledger's `README.md` describes, never into the work under review.
+Ask before running a check, or exercising behavior, that writes outside the working tree, such as a database, a remote service or a package registry. Never run deploy, release or publish steps.
+The only write to the repository is the ledger entry at step 9. It goes to a checkout of the base branch, as the ledger's `README.md` describes, never into the work under review.
 
 ## Modes
 
 | Mode | Use when | Differences |
 |---|---|---|
 | Code | The target is a diff, branch, commit, pull request, file or module | Read `references/code-passes.md` at step 4 |
-| Design | The target is a design document, spec, decision record, RFC, interface or data model | Read `references/design-passes.md` at step 1 |
+| Design | The target is a design document, spec, decision record, RFC, API or module interface, or data model | Read `references/design-passes.md` at step 1 |
 | Follow-up | Fixes exist for earlier findings | See "Follow-up mode" |
 | Readiness | Work written in this session is about to be committed, pushed or sent to review | See "Readiness mode"; it is not a review |
 
-When the reviewer also wrote the work, in this session or an earlier one it can see, the only honest mode is Readiness.
-Say so, and recommend a review in a fresh context.
+When the reviewer wrote all of the work, in this session or an earlier one it can see, the only honest mode is Readiness: say so, and recommend a review in a fresh context.
+When it wrote part of the work, review the rest, run Readiness on its own part, and say which is which in the basis.
+A follow-up on fixes the reviewer made itself runs the Follow-up steps, and is recorded as not independent.
 
 ## Method
 
@@ -72,11 +74,12 @@ In design mode, read only the header and the sections that state goals, non-goal
 - **Target and scope**: what is reviewed; the paths in scope; the paths left out on purpose; the paths read only as evidence, such as an unchanged definition the scope depends on, or the existing system a design describes.
 - **Reference point**: the commit of the work and of its base. For a document: its version and date, the commit it was read at, and the commit of the existing system it is compared with; say when the document's date and the commit disagree.
 - **Independence**: whether the reviewer wrote any of the work, and whether separate contexts are available: a tool that starts a fresh agent which can open and search the files in scope where they are. An agent in another container, or one given a pasted copy, does not count: it cannot search beyond what it was given. Without such a tool, read "Without separate contexts" now.
+- **A named suspicion**: when the user names a suspected defect or cause, record it here; step 2 checks it before any pass. With separate contexts, keep it out of the passes' instructions.
 - **Entry evidence**: in code mode, the output of the project's checks that the author supplied: present, absent, or failed. A statement such as "fully tested" is a claim, not output. In design mode, the entry conditions in `references/design-passes.md`.
 
 A review is not the first test of the work.
 In code mode, run the checks the project itself names (its continuous integration configuration, contribution guide, README or package scripts) on the commit of the work when no output was supplied. Do not add tools the project does not configure.
-If a check fails, stop: report "not ready for review" with the failing output, and do not go on unless the user says to.
+If a check fails, run it at the base. When it fails there with the same output, record it in the basis as a pre-existing failure and go on. Otherwise stop: report "not ready for review" with the failing output, and do not go on unless the user says to.
 Reviewing work that does not pass its own checks spends the review on defects a machine already found.
 
 In code mode, also compare the tests at the base and in the work: list each test the change removes, skips or weakens.
@@ -92,6 +95,7 @@ Before judging anything, establish what the work is for, from the work itself.
 - Write three to six lines: what it does, and the conditions that must hold for it to be correct.
 - List what the author claims: the description, commit messages, comments, the rationale section. These are claims to check, not facts. A claim that the work is safe, tested or complete is the thing under review. The report's basis says which claims held.
 - Read every line in scope. For a part that cannot be understood, ask the author or list it under "Not examined". In design mode, do not stop to ask: a part that turns on an unmade decision becomes a question for the author in the report. When the part is unclear because it allows two readings that give different results, that ambiguity is itself a candidate. Do not guess and move on.
+- Then check the suspicion recorded at step 1, if any, as its own item and before any pass: confirmed, ruled out (with the evidence), or untested (with the reason). The verdict opens with this state. A confirmed suspicion is a candidate like any other from here on.
 
 ### 3. Build the brief and set it aside
 
@@ -110,9 +114,9 @@ A reviewer that reads the expected findings first tends to find those and stop.
 Run several passes over the scope, each from one perspective, each without the brief and without the other passes' results.
 Mode-specific perspectives, their questions, and which to run on a small scope are in `references/code-passes.md` and `references/design-passes.md`.
 
-- Give each pass the scope, the purpose statement from step 2 and its perspective. In code mode, do not give it the author's description. In design mode the document is the author's description, so nothing is withheld; its claims are read as claims.
+- Give each pass the scope, the purpose statement from step 2 and its perspective. In code mode, do not give it the author's description: a pass that reads the author's account tends to confirm it. In design mode the document is the author's description, so nothing is withheld; its claims are read as claims.
 - Every pass ends with the same question: what should be here and is not? Missing things (an untested branch, an unhandled failure, an unstated limit) are found only by asking.
-- A pass returns candidates as short notes: the quote, its location, and one line on what goes wrong. The full evidence form is written once, for the candidates that survive step 7: in the record at step 9, or in the report when there is no ledger.
+- A pass returns candidates as short notes: the quote, its location, and one line on what goes wrong. The full evidence form is written once, for the candidates that step 7 confirms or leaves unresolved: in the ledger at step 9, or in the report when there is no ledger.
 
 ### 5. Targeted pass
 
@@ -120,7 +124,7 @@ Now open the brief.
 
 - **Each check**: carry out its "How to look" and write one result line: found, not found (with what was searched), or not run (with the reason). A `mandatory` check must have a result line.
 - **Each finding still open in scope**: is it still present? Do not raise it again; note its state for step 8.
-- **Each closed finding in scope**: does the premise of its rejection or dismissal still hold? When its evidence has moved, say in the report where it is now. Add a note to the record only when the base branch moved it; a move made by the change under review is not on the base yet.
+- **Each closed finding in scope**: does the premise of its rejection or dismissal still hold? When its evidence has moved, say in the report where it is now. Add a note to the ledger only when the base branch moved it; a move made by the change under review is not on the base yet.
 - **Each file with confirmed findings before**: read it in full, even where the change touches one line.
 
 ### 6. Sibling sweep
@@ -132,8 +136,7 @@ For each candidate from steps 4 and 5:
 2. Search the scope for the same mechanism. Start from the exact shape, then generalize one element at a time. Stop generalizing when more than half of the hits are noise. In a design, look in the other interfaces, flows or sections of the same kind; when there are none, say so.
 3. Keep each search with what it found, including the ones that found nothing. They go into the finding's "Siblings searched" line.
 
-A sibling at another anchor is its own candidate.
-The anchor is where the mechanism is stated: the code that does it, or the section that decides it. A place that only uses or inherits a mechanism stated elsewhere (a caller of the faulty function, a section that relies on another section's rule) is not another anchor; list it in "Siblings searched".
+A sibling at another anchor, as step 8 defines it, is its own candidate; a place that only relies on the mechanism goes in "Siblings searched".
 Siblings outside the scope are listed in the report with how far each was checked, and not investigated further.
 
 ### 7. Refute
@@ -155,27 +158,28 @@ Each candidate ends in one of three states:
 
 Design mode adds two end states, "question for the author" and "gap"; `references/design-passes.md` defines them.
 
-### 8. Reconcile with the record
+### 8. Reconcile with the ledger
 
-Match each surviving candidate against the findings from the brief.
+Match every candidate that step 7 confirmed or left unresolved against the findings from the brief.
 Two reports are the same finding when they name the same mechanism (the same missing or wrong step, on the same data) at the same anchor: `path#symbol` in code, `path § heading` in a document.
-The same mechanism at another anchor is a separate finding of the same class.
+The anchor is where the mechanism is stated: the code that does it, or the section that decides it. A place that only uses or inherits it (a caller of the faulty function, a section that relies on another section's rule) is not another anchor. Several places inside one anchor are one finding with several evidence lines.
+The same mechanism stated at another anchor is a separate finding of the same class; its root cause names the first one.
 
 - Same as a rejected or dismissed finding: do not raise it, unless there is new evidence or the premise of the decision no longer holds. Then say what is new. Without either, list it under "Earlier findings in scope" as raised again and not reported.
-- Same as a fixed finding: it is a regression. Report it under Findings with its existing identifier, marked as a regression, with the evidence as it is now.
+- Same as a fixed finding: when the candidate is confirmed, it is a regression. Report it under Findings with its existing identifier, marked as a regression, with the evidence as it is now. When it is unresolved, list it under Unresolved, and add a note to the fixed finding at step 9.
 - Same as an open finding: report it once, under its existing identifier.
 
 ### 9. Record
 
 Write the run, the findings and the state changes with the ledger's tool, as its `README.md` describes, in the place it names for the base branch.
-Leave the changes uncommitted and tell the user where they are; committing the record is the user's decision.
+Leave the changes uncommitted and tell the user where they are; committing the ledger is the user's decision.
 
-- Give each finding every field the report needs (trigger, what did not prevent it, the searches, what a fix must do), so that the report's finding blocks can be printed from the record and are written only once.
+- Give each finding every field the report needs (trigger, what did not prevent it, the searches, what a fix must do), so that the report's finding blocks can be printed from the ledger.
 - Before naming a class, list the keys already in use and reuse one whose root cause pattern fits.
 - Record rejected candidates too: they are what stops the next review from raising them again. Record unresolved candidates as open, with what would settle them.
-- Record a closed finding this review raised again as the README describes, so the record counts it.
+- Record a closed finding this review raised again as the README describes, so the ledger counts it.
 - Record the names of the passes as `references/code-passes.md` or `references/design-passes.md` gives them.
-- Do not dismiss anything; a dismissal is a person's decision. Do not write or change checks; learning from the record is a separate task the user starts.
+- Do not dismiss anything; a dismissal is a person's decision. Do not write or change checks; learning from the ledger is a separate task the user starts.
 
 ### 10. Report
 
@@ -194,7 +198,7 @@ The review is complete when all of these hold:
 
 ## Severity
 
-Severity follows from consequence and reachability, both stated in the finding.
+Severity follows from consequence and reachability, both stated in the finding, so that severity cannot be raised to be heard.
 
 | Severity | Code | Design |
 |---|---|---|
@@ -211,7 +215,9 @@ The verification state from step 7 says how sure the review is, and it rests on 
 ## Readiness mode
 
 Use it before work from this session is committed, pushed or sent to review.
+Skip it when the change touches no code, configuration or tests, or when the user says to commit without checks; say which steps were skipped.
 It produces the entry evidence that step 1 of a real review asks for.
+Here the author checks its own work, so it may edit: step 3 removes what the task did not need.
 It is not a review, because the author cannot review their own work independently.
 
 A review by other people costs their time, and its findings can be recorded against the author and have consequences for them.
@@ -222,7 +228,7 @@ The review must therefore never be the first place a defect in this work can sho
 3. Read the full diff. Remove what the task did not need.
 4. For each new test, show that it fails when the behavior it covers is broken.
 5. Write the known gaps: what was not run, what could not be checked, what is assumed. These go into the commit or review description. A gap the author states is a different thing from a gap the reviewer has to find.
-6. Report: each check with its result, what was exercised and how, and the gaps. If a check fails, the work is not ready; say so in the first line.
+6. Report: each check with its result, what was exercised and how, and the gaps. If a check fails, the work is not ready; say so in the first line. Do not commit, push or send it: fix it and rerun from step 1, or report the failure and ask. A failure that occurs at the base with the same output is reported as pre-existing and does not block.
 
 Do not describe the work as verified beyond what steps 1 to 4 showed.
 
@@ -236,18 +242,6 @@ A fix is a claim until it is verified.
 4. Report each finding as fixed, partly fixed with what remains, or not fixed.
 5. Stop and hand the decision to the user when the same finding is still open after three follow-up rounds, or when a round raises more findings than it closes. Further rounds will not converge; a decision about the design is needed.
 
-## What the reviewer guards against in itself
-
-| Tendency | Guard in this method |
-|---|---|
-| Believing the author's description | Step 2 lists it as claims; in code mode step 4 withholds it from the passes |
-| Finding only what the record predicts | The brief is saved at step 3 and first opened at step 5 |
-| Finding something because a review was asked for | An empty result is valid; no minimum number of findings |
-| Treating a plausible defect as a real one | Step 7; a finding without a trigger stays unresolved |
-| Rating its own or familiar work as correct | Independence is recorded at step 1; self-review is Readiness, not review |
-| Raising severity to be heard | Severity needs a stated consequence and reachability |
-| Raising a settled point again | Step 8 |
-
 ## Without separate contexts
 
 When the host cannot start a separate context, every step runs in one context, and two kinds of independence are lost: that of the passes from each other, and that of the refutation from the passes.
@@ -257,13 +251,12 @@ Keep what can be kept:
 - Save the brief to a file at step 3 and open it only at step 5.
 - Run each pass as its own read of the scope with its own questions. Do not skip a part of the scope because an earlier pass already found something there.
 - The author's description was read at step 2 and cannot be withheld. Read it as claims.
-- In design mode, write the Failure pass's list right after step 1, from the title, the decision asked for, the goals and the main uses, before step 2 reads the document in full.
 
-State in the report's basis that the passes and the refutation ran in one context, that neither was independent, and that the passes saw the author's description.
+State in the report's basis that the passes and the refutation ran in one context, that neither was independent, and that the passes saw the author's description and any suspicion the user named.
 
 ## Reference files
 
-- `references/code-passes.md`: perspectives for step 4 in code mode, which to run on a small scope, their names for the record, and the evidence a code finding needs. Read at step 4 in code mode.
+- `references/code-passes.md`: perspectives for step 4 in code mode, which to run on a small scope, their names for the ledger, and the evidence a code finding needs. Read at step 4 in code mode.
 - `references/design-passes.md`: entry conditions for a design, perspectives for step 4, the evidence a design finding needs, the end states and outputs only a design review has. Read at step 1 in design mode.
 - `references/report-template.md`: the report structure, the finding blocks for code and design, and the wording rules. Read at step 10.
 - `references/sources.md`: where each rule comes from, and which sources were read in full. Read when the user asks why a rule exists.

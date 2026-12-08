@@ -23,7 +23,7 @@ When step 1 listed a removed, skipped or weakened test, Tests as evidence takes 
 List the rest as not run, with the reason "small scope".
 More passes over a few lines repeat one reading, and in one context they cannot be told apart.
 
-**Names for the record.** Record the passes that ran under these names, in the order they ran: `caller`, `failure-path`, `state-and-time`, `trust-boundary`, `contract`, `tests-as-evidence`, `omissions`, then `targeted`, `sweep` and `refute`.
+**Names for the ledger.** Record the passes that ran under these names, in the order they ran: `caller`, `failure-path`, `state-and-time`, `trust-boundary`, `contract`, `tests-as-evidence`, `omissions`, then `targeted`, `sweep` and `refute`.
 A finding's `found_by` is `independent:<name>` for a pass of step 4; when several passes returned it, list each.
 
 ## The perspectives
@@ -110,7 +110,7 @@ Report "searched and not found" with what was searched; do not report "does not 
 
 ## Running the code
 
-Running is the strongest evidence and is allowed when it leaves the working tree as it was: the project's tests, or a short script in a scratch directory that calls the changed code.
+Running is the strongest evidence, within the limits in "Precedence" of SKILL.md: the project's tests, or a short script in a scratch directory that calls the changed code.
 Say what was run and show the output.
 When nothing could be run, say so in the report's basis; findings then rest on reading alone.
 
@@ -118,12 +118,12 @@ When nothing could be run, say so in the report's basis; findings then rest on r
 
 A defect that was present at the base of the change is recorded with `pre_existing` set, and goes in its own section of the report.
 It moves to the main findings only when the change depends on it for correctness, or makes it reachable or worse.
-Do not drop it: the record needs it, and the next change to that file will meet it.
+Do not drop it: the ledger needs it, and the next change to that file will meet it.
 A review of a module at one commit, with no change, has no pre-existing findings; leave the flag out.
 
 ## Example of one candidate
 
-This shows the full form, written once for a candidate that survives step 7. During a pass, a note of the quote, its location and one line is enough.
+The full form of one candidate, as step 4 of SKILL.md describes it.
 
 ```text
 Candidate from the Contract pass

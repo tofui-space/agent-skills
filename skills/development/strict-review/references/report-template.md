@@ -20,18 +20,18 @@ Leave out a section that has no content, except "Not examined": write "Nothing i
 ```markdown
 # Review: <target>
 
-**Verdict:** <one sentence: the blocking findings by identifier, or that no confirmed finding blocks; when the user asked whether to approve or merge, answer that first>
+**Verdict:** <one sentence: the blocking findings by identifier, or that no confirmed finding blocks. When the user named a suspected defect, open with its state: confirmed (identifier), ruled out (evidence) or untested (why). When the user asked whether to approve or merge, answer that next>
 
 ## Basis
 
 - Mode: <code | design | follow-up>
 - Scope: <paths in scope>; left out on purpose: <paths>; read as evidence: <paths>
 - Reference point: <commit of the work and of its base | document version and date, the commit it was read at, and the commit of the existing system compared>
-- Reviewer: <did not write the work | wrote part of it>
-- Contexts: <separate: passes and refutation ran without each other's results | one: neither the passes nor the refutation were independent, and the passes saw the author's description>
+- Reviewer: <did not write the work | wrote part of it: which part, checked under Readiness | made the fixes under follow-up>
+- Contexts: <separate: passes and refutation ran without each other's results | one: neither the passes nor the refutation were independent, and the passes saw the author's description and any suspicion the user named>
 - Entry evidence: <code: present | absent | failed, the checks run at entry with results, and the tests the change removes, skips or weakens | design: which entry conditions are stated and which are missing>
 - Claims checked: <each claim of the author, and whether it held, with the finding that shows it did not>
-- Record: <ledger at <path>, read and written in <place> and not committed | no ledger: this review started without history and leaves none>
+- Ledger: <at <path>, read and written in <place> and not committed | none: this review started without history and leaves none>
 - Passes: <those that ran>; not run: <those left out, with the reason>
 - Run: <what was executed, or "nothing was executed; findings rest on reading">
 
@@ -51,7 +51,7 @@ Leave out a section that has no content, except "Not examined": write "Nothing i
 
 <one line each: the candidate and the evidence that refuted it, quoted and located, or the search that found nothing>
 
-## Checks from the record
+## Checks from the ledger
 
 <one line per check: class, found | not found | not run, and what was searched or why it was not run>
 
@@ -126,7 +126,7 @@ Design:
 - **Class:** <defect class key; only when a ledger exists>
 ```
 
-Use the ledger's identifier when the finding is recorded, for example `F-0012`; the ledger's tool can print these blocks from the record.
+Use the ledger's identifier when the finding is recorded, for example `F-0012`; the ledger's tool can print these blocks from the ledger.
 A regression keeps the identifier of the fixed finding, and its title ends with "(regression of a fixed finding)".
 Without a ledger, number the findings `N1`, `N2` in report order, and leave out the Class line.
 
@@ -135,7 +135,7 @@ It is not a patch and not a design for one.
 
 ## Wording rules
 
-- One finding per mechanism at one anchor (`path#symbol`, or `path § heading`). Several places inside one anchor are one finding with several evidence lines. The same mechanism stated again at another anchor is its own finding; its root cause names the first one. A place that only uses or relies on the mechanism goes in "Siblings searched".
+- One finding per mechanism at one anchor, as step 8 of SKILL.md defines it.
 - Quotes are verbatim and short: the lines that show the defect, not the whole function.
 - State an inference as an inference, in the sentence that makes it. Do not state as fact what was not opened and read.
 - A confirmed finding may point at an unresolved item for the part of its consequence that depends on it; say so in the consequence.

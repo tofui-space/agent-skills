@@ -17,12 +17,13 @@
 
 A design document, a spec, a decision record, an RFC, an interface or API definition, a data model, or an architecture description.
 The review is about whether the design will meet its goals, not about the quality of the prose.
+Visual or UI design is not covered.
 There is no change and no base: "pre-existing" findings and the step 1 test comparison do not apply.
 
 ## Entry conditions for a design
 
 A design can be reviewed only against something.
-At step 1, read only the header and the sections that state these, and find in the document, or ask for:
+At step 1, find in the document, or ask for:
 
 - **Goals and non-goals**: what it must achieve and what it leaves out on purpose.
 - **Constraints**: what it may not change, and the limits it must stay within. A constraint stated inside a goal or a non-goal (a time limit, "the payload format does not change") counts as stated.
@@ -34,11 +35,11 @@ A review of a design without stated goals judges it against the reviewer's taste
 When only constraints or the decision are missing, say so in the basis and continue.
 
 These conditions are the entry evidence of a design review.
-For the record: `present` when all four are stated, `absent` when some are missing, `failed` when the review stopped as not reviewable.
+For the ledger: `present` when all four are stated, `absent` when some are missing, `failed` when the review stopped as not reviewable.
 
 Record as the reference point the document's version and date, the commit it was read at, and the commit of the existing system it is compared with.
 
-Write the Failure pass's list now, before step 2 reads the document in full (see Failure below).
+Write the Failure pass's list now (see Failure below).
 
 ## Choosing the passes
 
@@ -47,10 +48,10 @@ Add the others when the design has the thing they examine: an interface for Cons
 Run Change when a decision is expensive to reverse: it creates stored data, a public interface, or something other teams build on.
 Run Alternatives when a decision is expensive to reverse, or when the document has its own section on alternatives.
 
-**Small document.** When the document is under about five pages, run the three passes above and at most two others, even when more of the rules above apply: the two where the design is most likely to be wrong.
+**Small document.** When the document is under about 2,500 words, run the three passes above and at most two others, even when more of the rules above apply: the two where the design is most likely to be wrong.
 List the rest as not run, with the reason "small scope".
 
-**Names for the record.** `scenario-walk`, `failure`, `consumer`, `operator`, `change`, `alternatives`, `consistency`, `trust-and-data`, then `sweep` and `refute`.
+**Names for the ledger.** `scenario-walk`, `failure`, `consumer`, `operator`, `change`, `alternatives`, `consistency`, `trust-and-data`, then `targeted`, `sweep` and `refute`.
 
 ## The perspectives
 
@@ -119,9 +120,8 @@ Add when the design stores data or accepts it from outside.
 
 A candidate that cannot name what it breaks is not a finding; see the end states below.
 
-One finding is one mechanism at one anchor (`path § heading`).
-The anchor is the section that states the mechanism. A section that only relies on it, or where its effect is largest, is not another anchor; list it in "Siblings searched".
-A second section that states its own rule with the same fault is a second finding of the same class; two mechanisms in one section are two findings.
+One finding is one mechanism at one anchor, as step 8 of SKILL.md defines it. In a design the anchor is the section that states the mechanism; the section where its effect is largest is not another anchor.
+Two mechanisms in one section are two findings.
 One mechanism that breaks two goals is one finding with two "Breaks" lines. When the two goals cannot both hold, also ask the author which governs.
 
 ## End states of a design candidate
@@ -165,7 +165,7 @@ List them in the basis as read as evidence.
 
 ## Example of one candidate
 
-This shows the full form, written once for a candidate that survives step 7. During a pass, a note of the quote, its location and one line is enough.
+The full form of one candidate, as step 4 of SKILL.md describes it.
 
 ```text
 Candidate from the Trust and data pass

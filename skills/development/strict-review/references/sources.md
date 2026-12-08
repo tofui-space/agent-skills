@@ -5,7 +5,7 @@ Where the rules of this skill come from.
 - **Read**: the source text was read when this skill was written.
 - **Summary**: known from a summary of the source. Check the source before quoting it or relying on a detail.
 
-This skill states no number taken from a source.
+The only number taken from a source is the stop rule for sibling searches: stop generalizing when more than half of the hits are noise.
 
 | Rule in this skill | Origin | Status |
 |---|---|---|
@@ -18,7 +18,7 @@ This skill states no number taken from a source.
 | No forced minimum number of findings; ask "what is missing?" instead | BMAD `bmad-review` and its changelog, which records both the gain from the question and review loops caused by a forced count | Read |
 | List what was not examined and what was declined | Sentry `find-bugs`; superpowers `requesting-code-review` | Read |
 | Review instructions and records are read from the base branch, not from the change | Claude Code managed review documentation | Read |
-| Root-cause a finding, then search for the same pattern; generalize one element at a time | Project Zero root-cause analysis template; Trail of Bits `variant-analysis` | Read |
+| Root-cause a finding, then search for the same pattern; generalize one element at a time, and stop when more than half of the hits are noise | Project Zero root-cause analysis template; Trail of Bits `variant-analysis` | Read |
 | A rejected finding is not raised again without new evidence; stop a fix loop that does not converge | Trail of Bits `code-improver` | Read |
 | Same-model agreement between passes is not corroboration | Every `ce-code-review` | Read |
 | A fixed questionnaire for operation: rollout, rollback, monitoring, dependencies, limits | Kubernetes production-readiness review | Read |
@@ -29,17 +29,18 @@ This skill states no number taken from a source.
 | Scenarios ranked by importance; risks, non-risks and sensitivity points as outputs | SEI, Architecture Tradeoff Analysis Method | Summary |
 | Assume the project failed and write the reasons before looking | Klein, project pre-mortem (2007) | Summary |
 | Independent evaluators first, then combine | Nielsen, heuristic evaluation | Summary |
-| An author's statement that code is safe lowers detection; removing such text works better than distrusting it | Research on framing effects in model-based review, 2026 | Summary |
-| A model rates work as more correct when it is presented as its own | Research on self-attribution in model judgment, 2026; Anthropic engineering notes on evaluator agents (Read) | Summary |
-| Repeated "look again" loops raise recall and lower the share of useful findings | Review benchmark results, 2026 | Summary |
+| An author's statement that code is safe lowers detection; removing such text works better than distrusting it | Research on framing effects in model-based review, 2026: arXiv 2603.18740 and 2610.32876; contested in aggregate by arXiv 2602.16741 | Summary |
+| A model rates work as more correct when it is presented as its own | Research on self-attribution in model judgment, 2026: arXiv 2603.04582; Anthropic engineering notes on evaluator agents (Read) | Summary |
+| Repeated "look again" loops raise recall and lower the share of useful findings | Review benchmark results, 2026: CR-Bench, arXiv 2603.11078 | Summary |
 
 These rules are this skill's own design. They follow from the research above and are not tested by any source:
 
 - The brief is built before the independent passes and first used after them.
-- Work written by the reviewer gets a readiness check and not a review.
+- Work written by the reviewer gets a readiness check and not a review; when it wrote part, the rest is reviewed.
+- A suspicion the user names is checked first, as its own item, and its state opens the verdict.
 - One finding is one mechanism at one anchor; the same mechanism at another anchor is a separate finding of the same class. The anchor is where the mechanism is stated; a place that only relies on it is a searched sibling, not another anchor.
-- The size limits for a small scope (about 200 changed lines, about five pages) and the number of passes run under them.
+- The size limits for a small scope (about 200 changed lines, about 2,500 words) and the number of passes run under them.
 - The design end states "question for the author" and "gap", and the rule that a candidate turning on both a missing fact and a missing decision is a question.
-- The record is written on the base branch, never into the work under review.
+- The ledger entry is written on the base branch, never into the work under review.
 - A separate context is a fresh agent that can open and search the files in scope where they are; a pasted copy does not count.
 - An unresolved candidate carries the severity it would have if confirmed; an ambiguity is confirmed when one of its readings breaks a stated goal.
