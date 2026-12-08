@@ -46,6 +46,9 @@ yes — it stops the question being asked again.
 | [gate-map](#gate-map) | development | ✓ | ✓ | ✓ | ✓ | · | land |
 | [framework-design](#framework-design) | development | ✓ | ✓ | ✓ | ✓ | · | decide on evals; land |
 | [optimize-context](#optimize-context) | general | ✓ | ✓ | ✓ | ✓ | · | land |
+| [strict-review](#strict-review) | development | ✓ | ✓ | ✓ | ✓ | · | confirm the drafting choices; land |
+| [findings-ledger](#findings-ledger) | development | ✓ | ✓ | ✓ | ✓ | · | confirm the drafting choices; land |
+| [expression-consistency](#expression-consistency) | development · rule | ✓ | ✓ | · | ✓ | · | review, then land |
 
 The `?` marks were inferred from the filesystem on 2026-09-13, not from records. Treat them as "no
 evidence either way" and check rather than assume.
@@ -351,6 +354,31 @@ with one inbox branch for anything that cannot be placed confidently.
 person runs them); run probe 3 (ID lifetime across commits, path selectors for added and deleted
 files, dependency failure, untracked files predating a checkpoint, collision on apply, 20-cycle
 endurance); write the small script behind the change listing and the conservation check.
+
+---
+
+### expression-consistency
+
+`development` · rule, not a skill · drafted 2026-12-08 · body 1024w · `paths:` the code-file glob of `comments.md`, without `xml`
+
+Keeps names and mechanisms consistent with the codebase: one verb per meaning, one accessor shape, and one mechanism per recurring concern in a layer (errors, logging, data access, configuration, time and identifiers, validation). Before naming or choosing, look up how the nearest code of the same kind does it. Written after the author found generated code mixing `assert` and `check`, `getX` and `xOf`, throwing and returning, the logger and the console, a framework wrapper and the raw table.
+
+**Asked by the author (2026-12-08):** a rule for expression consistency, for framework code above all, where API consistency is key; and the rules are defaults, since no single set of guidelines decides every case.
+
+**Chosen by the drafting session, not confirmed by the author:**
+
+- **A rule, not a skill,** so that it loads on every code file that is written.
+- **Two ways already in the codebase:** follow the nearest code of the same layer, report the split, and do not unify it unasked.
+- **In review:** low severity, medium on a published surface or when it will mislead the next change; never blocking on its own; a split that existed before the change is reported once, apart from the change's findings.
+- **Overlaps that agree:** `decorative-modules` (the codebase's word for a concept), framework-design principle P12 (one name per concept), and the `developer-experience` entry on conventions. None is referenced.
+
+**Related change:** `what-would-john-ousterhout-do` had told the reviewer to ignore naming conventions unless they caused obscurity, which left out Ousterhout's own chapter 17, "Consistency". Review step 1 and the scope rule now treat inconsistency as a symptom, and `references/red-flags.md` lists "Consistency (chapter 17)", marked as a principle and not one of the book's named red flags.
+
+**Second review pass (2026-12-08):** applied: in review, compare with the nearest code of the same layer, and a form used in one place is not established; when writing, follow even a single existing use; the override is limited to following a convention into a defect; reused-name rule limited to names visible beyond one function; a convention does not make a role noun or empty pattern name right. The Ousterhout catalog entry now needs a search with counts, and leaves formatting and vague-name conventions to their own rules.
+
+**Size (2026-12-08):** body 1024w; privacy scan clean with no denylist loaded; `tofui-skills list` shows it as `development/expression-consistency`.
+
+**Left:** review; land.
 
 ---
 
@@ -671,3 +699,77 @@ Not run: Arm64, macOS, a release build, evals, description optimization; no seco
 **Size (2026-11-15):** body 2,060 words; description 118 words and about 755 characters. Most of the growth since 2026-11-14 is in the uncommitted "Doing the work" and C# project changes. Privacy scan: zero errors. Skill validation passes.
 
 **Left:** decide which of the four TypeScript tool defects to fix in code.
+
+---
+
+### strict-review
+
+`development` · drafted 2026-12-08 · body 4093w · description 140w (793 characters) · has `references/` (6 files)
+
+A review method for code changes and software designs, with four modes: Code, Design, Follow-up, Readiness. Ten steps: entry, understand, build the brief from the project's review record and set it aside, independent passes, targeted pass from the record, sibling sweep, refute, reconcile with the record, record, report.
+
+Handoff with the next steps: `docs/handoffs/2026-12-08-strict-review-skills-1.md`. Research: `research/review-methods.md`.
+
+**Chosen by the drafting session, not confirmed by the author** — ask before treating any of these as decided:
+
+- **One skill for code and design, not two.** Both modes share the ten steps, and the author's skill listing is already over its size budget.
+- **No forced minimum number of findings; an empty result is allowed.**
+- **No confidence number per finding.** Severity plus a verification state (confirmed, rejected, unresolved).
+- **Standalone: the skill never names `findings-ledger`.** It looks for `**/review-ledger/findings.jsonl` and follows the README beside it.
+- **Software design only.** UI design review is not covered.
+- **Readiness mode is the answer to review used as trial and error.** No pre-commit or pre-push check was added to `fail-early`.
+- **The record is read and written in a checkout of the base branch, never in the work under review.** The user commits it.
+- **Small scope caps the passes:** under about 200 changed lines or five pages, the three always-run passes plus at most two others.
+- **Design mode has two extra end states, "question for the author" and "gap".**
+
+**Trials (2026-12-08), one run per mode, no baseline without the skill:** the code trial reported all seeded defects and the design trial 5 of 7. One finding in each trial does not count, because the worked example in `references/code-passes.md` and `references/design-passes.md` described the same defect as the fixture. Reports and friction logs (28 and 32 items): `docs/handoffs/2026-12-08-strict-review-skills-1-trials/`. All applied; both worked examples replaced.
+
+**Trials 2 (2026-12-08), on fixtures no example describes, one context each:** code found all 5 seeded defects plus the removed and weakened tests, left the decoy closed after rechecking its premise, and wrote the record in a base-branch worktree. Design found all 5 seeded defects, both seeded gaps and the ambiguity, with no false positive. Friction (15 and 16 items) applied except design item 16 (fewer passes on a small document), declined. Reports: `code-trial-2.md`, `design-trial-2.md` in the same folder. Neither trial had separate contexts, so the independent-pass design is still untested.
+
+**Final review (2026-12-08):** `skill-final-review` in a fresh agent: 13 blocking, 9 non-blocking. The author chose to apply all of them; applied. Report: `final-review-strict-review.md` in the trials folder. The main changes: precedence against other skills and against a request to fix; partial authorship is reviewed, not only Readiness; Readiness has a boundary and a rule for a failing check; a suspicion the user names is checked at the end of step 2 and opens the verdict; ask before checks that write outside the working tree; a check that already fails at the base does not block; the small-document limit is about 2,500 words; the anchor rule is stated once, at step 8; the guard table is removed; "ledger" names the store throughout; anti-triggers for UI design, requirements interviews and skill files.
+
+**Re-check (2026-12-08):** fronts 1 and 2 on the changes since the final review, in a fresh agent: 19 blocking across both skills, nearly all introduced by those fixes. All applied. For this skill: a suspicion is checked in every mode and its state after step 7 opens every report; partial authorship gets Readiness without edits; step 8 matches rejected candidates too and records a matched candidate on the existing finding; "project commands" names the project's tests, lint and build, and "check" means a ledger check only; asking depends on what a command's configuration names; a failure at the base means the same tests and messages, in a worktree; Readiness reruns at most twice. Report: `final-review-recheck.md`. No further review round was run.
+
+**Blocking guard (asked by the author, 2026-12-08):** a review must not block work for something true either way, for changes outside the diff, or by contradicting an earlier position. Added as the section "What may block": four questions every would-be blocking finding must pass (does the change cause it, checked at the base; is it in the work; could the author have avoided it; does it agree with this review's other findings and earlier positions, a reversal needing new evidence). Step 1 now checks that the diff holds only the work's commits and reads files at the work's commit; a defect found in a follow-up on untouched code is reported as the earlier round's miss. The four questions are the drafting session's form of the author's request; not yet confirmed. Not reviewed by a fresh agent.
+
+**Token cuts (2026-12-08):** Readiness mode moved to `references/readiness.md`, and the ledger detail of steps 5, 8 and 9 to `references/ledger.md`; each loads only when used. The body went from about 6,400 to about 5,500 tokens (estimated at four characters per token).
+
+**Second review pass (2026-12-08):** fresh agents on everything since `426cb6f`: 20 findings here and in the rule and the Ousterhout skill, all applied. The four questions of "What may block" now run at the end of step 7, before the ledger is written; questions 1 and 2 apply only to a change; the part a change adds to a pre-existing defect is a finding of the change; an earlier position must be an explicit statement, and a finding held back by question 4 goes under "Earlier findings in scope", not "Raised and refuted"; "Questions for the author" is a report section in code mode too, where trade-offs go; a suspicion the user names is checked at step 1, before the project commands; a follow-up's miss is tested against the earlier round's base; a ledger match in state `confirmed`, `partly-fixed` or `regressed` gets a note, not a state change the tool refuses. Reports: `final-review-pass2-*.md`. Body now about 5,750 tokens.
+
+**Size (2026-12-08):** `quick_validate` valid; privacy scan clean with no denylist loaded. Seal report given before the final review.
+
+**Left:** confirm the drafting choices above; a trial with separate contexts; land.
+
+---
+
+### findings-ledger
+
+`development` · drafted 2026-12-08 · body 2605w · description 148w (834 characters) · has `references/` (3 files), `scripts/ledger.py` (1388 lines), `assets/README.md`
+
+Sets up and maintains a project's review record in `review-ledger/`: `findings.jsonl` and `runs.jsonl` as append-only event logs, `checks.md` with one block per defect class, and the tool `ledger.py`. Tasks: set up, record, triage, follow-up, miss, learn. The learn task turns confirmed and missed findings into checks that later reviews must run.
+
+**Chosen by the drafting session, not confirmed by the author** — ask before treating any of these as decided:
+
+- **Format: Markdown for checks, JSON lines plus a script for findings.** Default directory `docs/review-ledger/`, asked once at setup.
+- **A finding has no author field.**
+- **A miss in a place an earlier run covered sets the class's check to `mandatory`.** This rule has no source; `references/sources.md` says so.
+- **Only a person dismisses a finding; a model proposes a check and the author or an outcome promotes it.**
+- **One finding is one mechanism at one anchor, where the mechanism is stated.** The same mechanism stated at another anchor is a separate finding of the same class.
+- **A miss counts against a run only when the run could have seen it:** the place was in scope, existed at the run's commit, and the run came after `introduced_by`.
+- **The record belongs to the base branch** and is read and written in a worktree of it.
+
+**Trial (2026-12-08), one run:** record, miss and learn worked end to end on a fixture. 28 friction items, several of them defects in `ledger.py`: a regression is not counted by `counters` or `learn`; a review that raises a closed finding again leaves no trace; a miss replaces the old `Status note`; `not-run` is refused without `searched`; `--date` works only before the subcommand. Report: `docs/handoffs/2026-12-08-strict-review-skills-1-trials/ledger-trial.md`. All applied; `ledger.py` rewritten; the example check block replaced.
+
+**Trial 2 (2026-12-08), new fixture:** every expected decision was right (import with a regression, a raised-again closed finding and an unsupported item; a miss outside the check's Scope; learn). Its 18 friction items and 5 tool bugs are fixed, except items 13 and 14, kept with reasons. The code trial's ledger side added two fixes (a regression carries the run's fields; the Verified line). Report: `ledger-trial-2.md` in the same folder.
+
+**Size (2026-12-08):** `quick_validate` valid; privacy scan clean with no denylist loaded. Seal report given. `ledger.py` has no test suite in this repository; it was tested by hand on clean clones of the fixtures.
+
+**Final review (2026-12-08):** `skill-final-review` in a fresh agent: 11 blocking, 12 non-blocking. The author chose to apply all except NB9 (keep the two guardrails) and NB6 (covered by NB5); applied. Report: `final-review-findings-ledger.md` in the trials folder. The main changes: Follow-up runs only when no review method is running; the directory is always named `review-ledger/`; every reproduction runs in a worktree or scratch copy; a miss that makes a rejected, retired or mechanized check mandatory asks the user; `independent` defined once; `stale` runs after every write; Record confirms matched open findings and moves unseen ones to `absent`; the concurrent-identifier claim corrected and `check` reports duplicates; `regressed` may move to `absent`; a string `then` is refused; `brief` reads a `Store:` line in `checks.md`, and carried classes are written `active` on the user's yes.
+
+**Re-check (2026-12-08):** see strict-review. For this skill: the ask-first rule covers shared state, not worktrees; Follow-up runs only when the user asks to verify a fix and not for a re-review; `absent` only when a reproduction ran and did not show the defect; a verification moves an open finding (README rule 4); duplicate identifiers stop every command; a follow-up run with no passes does not count as covering a miss; a store block is copied on a miss and is not hidden by a project candidate; `learn` does not re-propose `mandatory` after the user changed the status.
+
+**Token cuts (2026-12-08):** the Miss task moved to `references/miss.md`, read only for a miss. The body went from about 4,600 to about 3,700 tokens; the README (about 5,100) is still read on every use.
+
+**Second review pass (2026-12-08):** a fresh agent ran the tool on every changed behavior: 13 findings, all applied and retested. A miss on a check already `mandatory` now leaves a Status note, so `learn` no longer re-proposes `mandatory` after the user lowers it; `counters` lists store classes; a store block replaces a project candidate on a miss and drops the store's `Sources`; every command except `init` and `check` stops on a duplicate identifier, and `check` gives no follow-on errors; the no-covering-run message no longer says the place was outside every scope; an abandoned change's `regressed` finding goes back to `fixed`; Follow-up no longer sets `settle_by` on an existing finding or records a fix for an `absent` one.
+
+**Left:** confirm the drafting choices above; decide whether `ledger.py` gets a test suite; land.

@@ -36,7 +36,7 @@ Determine which mode applies before responding:
 
 ## Review mode
 
-1. **Read for symptoms first, style never.** Ignore formatting, naming conventions, idiom preferences unless they cause obscurity. Hunt for change amplification, cognitive load, unknown unknowns.
+1. **Read for symptoms first, taste never.** Ignore formatting and idiom preferences unless they cause obscurity. Inconsistency is a symptom, not taste: one concept under two names or two mechanisms, or one name for two concepts, adds cognitive load ("Consistency" in `references/red-flags.md`). Hunt for change amplification, cognitive load, unknown unknowns.
 2. **Sweep the red-flag catalog.** Read `references/red-flags.md` and check the code against each flag. Do not report flags mechanically — a pass-through method inside an anti-corruption layer is doing its job; the flag applies when the method adds no abstraction *and* serves no boundary purpose.
 3. **Rank findings by blast radius.** Interface problems outrank implementation problems: a shallow public interface taxes every caller forever; an ugly private method taxes one file. Report in that order.
 4. **For each finding, give the Ousterhout diagnosis, the cost, and the concrete fix.** Format per finding:
@@ -70,7 +70,7 @@ These are places Ousterhout deliberately contradicts popular advice. Do not soft
 ## Scope discipline
 
 - Stay language-agnostic in principle, concrete in examples. Use the user's language and stack for all sketches.
-- Do not rename things, restyle code, or apply lint-level opinions unless naming causes obscurity ("Vague Name" / "Hard to Pick Name" flags). A name that is hard to pick is a design signal — say what it signals, don't just propose a better name.
+- Do not rename things, restyle code, or apply lint-level opinions unless a name causes obscurity ("Vague Name" / "Hard to Pick Name" flags) or breaks the codebase's own consistency ("Consistency", chapter 17). A name that is hard to pick is a design signal — say what it signals, don't just propose a better name.
 - Do not invoke other methodologies (Clean Code, SOLID, DDD) as authority. If the user's codebase already follows one and Ousterhout conflicts with it, name the conflict explicitly and give his reasoning; the user decides.
 - If the code sample is too small to judge depth (a single function with no callers visible), say so and review what is judgeable — usually the interface contract and error semantics — instead of speculating about the rest of the system.
 
