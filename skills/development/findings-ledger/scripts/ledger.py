@@ -20,6 +20,7 @@ import argparse
 import datetime
 import fnmatch
 import json
+import os
 import re
 import subprocess
 import sys
@@ -53,7 +54,7 @@ TRANSITIONS = {
     "confirmed": ("fixed", "partly-fixed", "dismissed", "duplicate", "absent"),
     "partly-fixed": ("fixed", "confirmed", "dismissed"),
     "fixed": ("regressed",),
-    "regressed": ("fixed", "partly-fixed", "dismissed"),
+    "regressed": ("fixed", "partly-fixed", "dismissed", "absent"),
     "dismissed": ("open", "confirmed"),
     "rejected": ("open",),
     "duplicate": ("open",),
@@ -242,7 +243,7 @@ def project_root():
 # ---------------------------------------------------------------- paths
 
 def anchor_path(anchor):
-    """`src/loans/fees.py#late_fee` -> `src/loans/fees.py`."""
+    """`src/shop/cart.py#add_item` -> `src/shop/cart.py`."""
     return re.split(r"#| § ", anchor, maxsplit=1)[0].strip()
 
 
@@ -340,6 +341,21 @@ def covering_runs(finding, runs):
 # ---------------------------------------------------------------- checks.md
 
 FIELD = re.compile(r"^([A-Z][A-Za-z -]*):\s*(.*)$")
+
+
+def named_stores(path=CHECKS):
+    """Paths on `Store:` lines above the first block of checks.md."""
+    found = []
+    if not path.exists():
+        return found
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("### "):
+            break
+        if line.startswith("Store:"):
+            value = os.path.expanduser(line.split(":", 1)[1].strip())
+            if value:
+                found.append(value)
+    return found
 
 
 def read_checks(path=CHECKS):
@@ -607,6 +623,9 @@ def validate_evidence(evidence, what="evidence"):
 def validate_raise(item, runs, findings, stored=False):
     if not stored:
         reject_unknown(item, RAISE_REQUIRED + RAISE_OPTIONAL, f"finding '{item.get('title', '?')}'")
+    if "then" in item and not isinstance(item["then"], dict):
+        fail('`then` must be an object, for example {"to": "confirmed", "verified_by": ..., '
+             '"independent": ..., "evidence_checked": ...}')
     missing = [f for f in RAISE_REQUIRED if not item.get(f)]
     if missing:
         fail(f"finding '{item.get('title', '?')}' lacks: {', '.join(missing)}")
@@ -854,7 +873,11 @@ def cmd_brief(args):
     runs, findings = fold_runs(), fold_findings()
     checks = read_checks()
     counts = counters(findings, runs, checks)
-    stores = [(Path(s), read_checks(Path(s))) for s in (args.store or [])]
+    store_paths = list(args.store or []) + named_stores()
+    stores = [(Path(s), read_checks(Path(s))) for s in dict.fromkeys(store_paths)]
+    for store, _ in stores:
+        if not store.exists():
+            print(f"note: store {store} not found; its classes are not in this brief", file=sys.stderr)
 
     scope_paths = expand_paths(args.paths)
     wanted = []
@@ -1100,6 +1123,10 @@ def cmd_check(args):
     for event in read_events(FINDINGS):
         try:
             if event.get("event") == "raise":
+                if event["id"] in findings:
+                    fail(f"raised twice ({findings[event['id']].get('title')!r} and "
+                         f"{event.get('title')!r}): two reviews wrote the ledger from the same "
+                         "base; renumber the later one by hand")
                 validate_raise(event, runs, findings, stored=True)
                 findings[event["id"]] = event
                 state[event["id"]] = "open"
@@ -1127,6 +1154,10 @@ def cmd_check(args):
             mech = str(check.get("Mechanical check", "")).strip()
             if not mech or mech.lower() == "none":
                 problems.append(f"checks.md: '{key}' is mechanized but names no Mechanical check")
+    started = [e["id"] for e in read_events(RUNS) if e.get("event") == "start"]
+    for run_id in sorted({r for r in started if started.count(r) > 1}):
+        problems.append(f"{run_id}: started twice: two reviews wrote the ledger from the same base; "
+                        "renumber the later one by hand")
     for run_id, run in runs.items():
         if not run["ended"]:
             problems.append(f"{run_id}: started but never ended")

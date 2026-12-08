@@ -11,7 +11,7 @@ How outcomes recorded in the ledger become checks that later reviews run, and ho
 - Writing a check
 - Finding what the reviews do not look for
 - Carrying a class to other projects
-- What goes wrong when a record grows
+- What goes wrong when a ledger grows
 
 ## When to run this
 
@@ -40,7 +40,7 @@ One run rarely adds an outcome, and a learning step without new outcomes only re
 
 A class with no findings yet appears when it has a block in `checks.md`, so the table also lists every class key in use.
 
-Confirmed, missed and regressed make the record stricter.
+Confirmed, missed and regressed make the ledger stricter.
 Rejected, false positive and raised again make it looser.
 `raised` alone says nothing; a class raised ten times and confirmed never is noise.
 
@@ -84,7 +84,7 @@ A check in `checks.md` is the weakest way to keep a defect class from returning,
 For each class that has an outcome, try these forms in order and stop at the first one that is feasible: one change the project can make with the tools it already has.
 When a form needs something the project does not have yet, such as a continuous integration gate, name that as the larger decision it is, and also propose the next form down.
 
-1. **Make it impossible.** A type, a constructor or an interface that cannot express the wrong state. Example: a `DayCount` type that cannot hold a negative number.
+1. **Make it impossible.** A type, a constructor or an interface that cannot express the wrong state. Example: a `NonEmptyList` type for a value that must hold at least one item.
 2. **Make a machine catch it.** A test or a lint rule that fails when the class is present. Before relying on it, show that it fails on the original defect: a test that passes on the broken code checks nothing.
 3. **Tell the author before the review.** One conditional line in the project's coding standard or contribution checklist, where the author reads it while writing.
 4. **Tell the reviewer.** A check in `checks.md`.
@@ -100,7 +100,7 @@ Reviews then confirm only that it still exists and still runs.
 ## Writing a check
 
 - **Rule**: one conditional sentence: "When <condition>, check <what>." A sentence without a condition applies everywhere and is skipped everywhere.
-- **Root cause pattern**: the mechanism in one sentence, in terms that fit code the pattern has not been seen in yet. "A value from outside the module reaches arithmetic without a range check", not "late_fee accepts negative days".
+- **Root cause pattern**: the mechanism in one sentence, in terms that fit code the pattern has not been seen in yet. "A value from outside the module reaches arithmetic without a range check", not "resize_image accepts a width of zero".
 - **How to look**: an action with a reportable result. Derive it from what would have found the recorded finding: which files to list, what to search for, which question to answer for each hit. "Be careful with input validation" is not an action.
 - **False-positive shapes**: take them from the `rejected` findings of the class and their refuting evidence, and from the closed findings that reviews raised again (`ledger.py show <F-id>` lists the notes). Each shape tells a later reviewer when not to raise it. A shape describes code that is correct; a shape that says "this is not a false positive" belongs in the rule instead.
 - **Patterns that failed**: searches that were tried and returned mostly noise. The `searches` field of the class's findings holds the searches reviews tried. Recording them saves the next reviewer the same dead end.
@@ -128,17 +128,17 @@ A new pass or perspective for the review method is the user's decision.
 Finding instances stay in their project.
 A class can travel.
 
-- **Where**: a checks file outside any project, at a path the user names. It uses the same block format, and a review reads it with `ledger.py brief --store <file>`.
+- **Where**: a checks file outside any project, at a path the user names. It uses the same block format. Write `Store: <path>` above the first block of each project's `checks.md` that should use it; `ledger.py brief` then reads it.
 - **What may enter**: a class with an outcome in this project (a verified fix, or a miss), or one the user asks to carry over. A candidate check that no outcome supports stays in the project.
 - **In what form**: the generic rule only. Rewrite the root cause pattern and "how to look" without the project's names, paths, products or domain terms. Set `Scope` to file globs that mean the same in any project, or to `*`.
-- **With what status**: `candidate` until the class is confirmed in a second project or the user sets it to `active`. A rule seen in one project is a habit of that project until something else shows it is general.
+- **With what status**: `active`, written only on the user's yes. `brief` reads only `active` and `mandatory` blocks, so a block at any other status never reaches a review. A rule seen in one project may be a habit of that project; that is why the user decides.
 - **Who writes**: propose the block to the user and write it on yes. The store is the user's own file; its layout and anything else in it are theirs.
 
 When a block in the store and the code of the current project disagree, the code decides, and the block gets a narrower condition or scope.
 
-## What goes wrong when a record grows
+## What goes wrong when a ledger grows
 
-A record that grows can make reviews worse.
+A ledger that grows can make reviews worse.
 Each risk below has one countermeasure in this skill or in the ledger's rules.
 
 | Risk | Countermeasure |
@@ -148,6 +148,6 @@ Each risk below has one countermeasure in this skill or in the ledger's rules.
 | The list grows until reviews stop following it | The brief has a limit; retire before adding; `mechanized` removes a class from review |
 | An entry outlives the code it describes | `ledger.py stale`; "Revisit when" on checks; premise and recheck on dismissals |
 | A dismissed finding hides a real regression | A dismissal covers one finding at one anchor and lapses with its premise |
-| The record narrows what a reviewer looks at | The record is used in a second, targeted pass. A reviewer's first passes should be made without the brief, so that they are not steered by it. |
+| The ledger narrows what a reviewer looks at | The ledger is used in a second, targeted pass. A reviewer's first passes should be made without the brief, so that they are not steered by it. |
 | A summary pass erases detail | Small edits only; the event files are never compacted |
-| A change edits the record that judges it | The ledger is read and written on the base branch, in a separate worktree |
+| A change edits the ledger that judges it | The ledger is read and written on the base branch, in a separate worktree |

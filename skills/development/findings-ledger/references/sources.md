@@ -20,8 +20,8 @@ No source gives numbers that fit a single project's ledger.
 | Record the defect class beside the instance; search for variants; ask how to remove the class | Project Zero root-cause analysis template | Read |
 | Start from an exact pattern, generalize one element at a time, record patterns that failed | Trail of Bits `variant-analysis` skill | Read |
 | Every finding has a stable identifier and one verdict; a rejected finding is not filed again without new evidence; stop a fix loop that does not converge | Trail of Bits `code-improver` | Read |
-| Choose the strongest durable form before writing a lesson; when a lesson comes back, replace it with a stronger form | Every `compound-engineering` plugin, `ce-compound` | Read |
-| When a stored lesson conflicts with the current code, report the conflict | Every `compound-engineering` plugin, `learnings-researcher` | Read |
+| Choose the strongest durable form before writing a lesson; when a lesson comes back, replace it with a stronger form | The `compound-engineering` plugin by Every, `ce-compound` | Read |
+| When a stored lesson conflicts with the current code, report the conflict | The `compound-engineering` plugin by Every, `learnings-researcher` | Read |
 | An entry whose files are gone is stale | gstack `learn` | Read |
 | A suppression is tied to its premise and is reported when the premise ends | Rust `#[expect]`; PHPStan, ESLint and Ruff reports of unmatched suppressions | Read |
 | Itemized entries with counters, changed by small edits; one full rewrite erodes detail | ACE: Agentic Context Engineering (project README) | Read |
@@ -36,4 +36,4 @@ These rules have no source; they are this skill's own design:
 - Recording a miss and making the matching check mandatory. No review system examined for this skill uses a missed defect as a signal; they use only whether a raised finding was accepted.
 - Deciding whether an earlier run covered a miss from its scope, its date and, when git can tell, whether its commit contained the defect.
 - Counting closed findings that reviews raise again as noise against the class's check.
-- Writing the record in a worktree of the base branch, so that a change does not carry the record that judges it and concurrent branches do not hand out the same identifiers.
+- Writing the ledger in a worktree of the base branch, so that a change does not carry the ledger that judges it.
