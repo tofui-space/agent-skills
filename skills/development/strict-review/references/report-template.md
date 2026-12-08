@@ -20,7 +20,7 @@ Leave out a section that has no content, except "Not examined": write "Nothing i
 ```markdown
 # Review: <target>
 
-**Verdict:** <one sentence: the blocking findings by identifier, or that no confirmed finding blocks. When the user named a suspected defect, open with its state: confirmed (identifier), ruled out (evidence) or untested (why). When the user asked whether to approve or merge, answer that next>
+**Verdict:** <one sentence: the blocking findings by identifier, or that no confirmed finding blocks. When the user named a suspected defect, open with its state after step 7: confirmed (identifier), ruled out (refuting evidence), unresolved (what would settle it) or untested (why). When the user asked whether to approve or merge, answer that next>
 
 ## Basis
 
@@ -29,7 +29,7 @@ Leave out a section that has no content, except "Not examined": write "Nothing i
 - Reference point: <commit of the work and of its base | document version and date, the commit it was read at, and the commit of the existing system compared>
 - Reviewer: <did not write the work | wrote part of it: which part, checked under Readiness | made the fixes under follow-up>
 - Contexts: <separate: passes and refutation ran without each other's results | one: neither the passes nor the refutation were independent, and the passes saw the author's description and any suspicion the user named>
-- Entry evidence: <code: present | absent | failed, the checks run at entry with results, and the tests the change removes, skips or weakens | design: which entry conditions are stated and which are missing>
+- Entry evidence: <code: present | absent | failed, the project commands run at entry with results, and the tests the change removes, skips or weakens | design: which entry conditions are stated and which are missing>
 - Claims checked: <each claim of the author, and whether it held, with the finding that shows it did not>
 - Ledger: <at <path>, read and written in <place> and not committed | none: this review started without history and leaves none>
 - Passes: <those that ran>; not run: <those left out, with the reason>

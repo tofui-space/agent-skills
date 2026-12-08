@@ -45,11 +45,13 @@ Never add a finding to look thorough: an invented finding costs the author time 
 
 An explicit instruction from the user about scope, depth or report format overrides the defaults here.
 Where the project has its own rules for review evidence, the stricter rule applies.
-Against other skills: this skill governs the method and the report's sections; a skill that shapes prose governs the wording around them. A test-quality skill's verdicts enter the Tests as evidence pass as candidates. No tool is installed for another skill without the user's yes.
+Against other skills: this skill governs the method and the report's sections; a skill that shapes prose governs the wording around them. Verdicts from a skill that judges whether tests can fail are added to the candidate list after step 4, marked with their source, and go through steps 6 and 7. No tool is installed for another skill without the user's yes.
 In Code, Design and Follow-up mode the reviewer does not change the work under review: no edits, no fixes, no cleanup. When the user also asked for fixes, make them after the report is delivered, as a separate task; checking them is Follow-up mode.
 Running the work (its tests, a script in a scratch directory) is allowed when it leaves the working tree as it was: no changed file and no new one. Switch off caches that write into the tree, such as Python bytecode, or run a scratch copy. In design mode the same holds for the existing system the design describes.
-Ask before running a check, or exercising behavior, that writes outside the working tree, such as a database, a remote service or a package registry. Never run deploy, release or publish steps.
-The only write to the repository is the ledger entry at step 9. It goes to a checkout of the base branch, as the ledger's `README.md` describes, never into the work under review.
+Before running a project command or exercising behavior, read its configuration. Ask first when it names a database, a service address, a package registry or credentials, or when you cannot tell; writes to a scratch copy, temporary directories and caches outside the tree do not count. Never run deploy, release or publish steps.
+In Code, Design and Follow-up mode, the only write to the repository is the ledger entry at step 9. It goes to a checkout of the base branch, as the ledger's `README.md` describes, never into the work under review.
+
+**A suspicion the user names** (a suspected defect or cause) is checked in every mode, and the first line of every report gives its state: confirmed (with the identifier), ruled out (with the refuting evidence), unresolved (with what would settle it) or untested (with the reason). In a review, step 2 checks it and the report gives its state after step 7. When a review stops before step 2, and in Readiness, check it on its own first, as far as reading or running the named code allows.
 
 ## Modes
 
@@ -57,12 +59,12 @@ The only write to the repository is the ledger entry at step 9. It goes to a che
 |---|---|---|
 | Code | The target is a diff, branch, commit, pull request, file or module | Read `references/code-passes.md` at step 4 |
 | Design | The target is a design document, spec, decision record, RFC, API or module interface, or data model | Read `references/design-passes.md` at step 1 |
-| Follow-up | Fixes exist for earlier findings | See "Follow-up mode" |
+| Follow-up | The user asks for a re-review after fixes to earlier findings | See "Follow-up mode" |
 | Readiness | Work written in this session is about to be committed, pushed or sent to review | See "Readiness mode"; it is not a review |
 
 When the reviewer wrote all of the work, in this session or an earlier one it can see, the only honest mode is Readiness: say so, and recommend a review in a fresh context.
-When it wrote part of the work, review the rest, run Readiness on its own part, and say which is which in the basis.
-A follow-up on fixes the reviewer made itself runs the Follow-up steps, and is recorded as not independent.
+When it wrote part of the work, review the rest, and check its own part with Readiness steps 1, 2, 4 and 5 only, without edits: changes wait until the report is delivered. Say in the basis which part is which, and put its own part's gaps there.
+As the one exception to the first line, a follow-up on fixes the reviewer made itself runs the Follow-up steps, and is recorded as not independent.
 
 ## Method
 
@@ -74,16 +76,16 @@ In design mode, read only the header and the sections that state goals, non-goal
 - **Target and scope**: what is reviewed; the paths in scope; the paths left out on purpose; the paths read only as evidence, such as an unchanged definition the scope depends on, or the existing system a design describes.
 - **Reference point**: the commit of the work and of its base. For a document: its version and date, the commit it was read at, and the commit of the existing system it is compared with; say when the document's date and the commit disagree.
 - **Independence**: whether the reviewer wrote any of the work, and whether separate contexts are available: a tool that starts a fresh agent which can open and search the files in scope where they are. An agent in another container, or one given a pasted copy, does not count: it cannot search beyond what it was given. Without such a tool, read "Without separate contexts" now.
-- **A named suspicion**: when the user names a suspected defect or cause, record it here; step 2 checks it before any pass. With separate contexts, keep it out of the passes' instructions.
-- **Entry evidence**: in code mode, the output of the project's checks that the author supplied: present, absent, or failed. A statement such as "fully tested" is a claim, not output. In design mode, the entry conditions in `references/design-passes.md`.
+- **A named suspicion**: record it here; step 2 checks it. With separate contexts, keep it out of the passes' instructions.
+- **Entry evidence**: in code mode, the output of the project commands that the author supplied: present when it covers every project command, absent when it covers none or only some (say which), or failed. A statement such as "fully tested" is a claim, not output. In design mode, the entry conditions in `references/design-passes.md`.
 
 A review is not the first test of the work.
-In code mode, run the checks the project itself names (its continuous integration configuration, contribution guide, README or package scripts) on the commit of the work when no output was supplied. Do not add tools the project does not configure.
-If a check fails, run it at the base. When it fails there with the same output, record it in the basis as a pre-existing failure and go on. Otherwise stop: report "not ready for review" with the failing output, and do not go on unless the user says to.
-Reviewing work that does not pass its own checks spends the review on defects a machine already found.
+In code mode, run the project commands on the commit of the work when no output was supplied: the tests, lint and build the project itself names in its continuous integration configuration, contribution guide, README or package scripts. Do not add tools the project does not configure.
+If a project command fails, run it on the base in a separate worktree (`git worktree add --detach`). When the same tests or rules fail there with the same messages, record it in the basis as a pre-existing failure and go on. Otherwise stop: report "not ready for review" with the failing output, and do not go on unless the user says to.
+Reviewing work that does not pass its own project commands spends the review on defects a machine already found.
 
 In code mode, also compare the tests at the base and in the work: list each test the change removes, skips or weakens.
-Passing checks cannot show a test that no longer exists; each one listed is a candidate for step 4.
+Passing project commands cannot show a test that no longer exists; each one listed is a candidate for step 4.
 
 When the scope is too large to read every changed line in full, say so and propose a split.
 Do not sample silently.
@@ -95,7 +97,7 @@ Before judging anything, establish what the work is for, from the work itself.
 - Write three to six lines: what it does, and the conditions that must hold for it to be correct.
 - List what the author claims: the description, commit messages, comments, the rationale section. These are claims to check, not facts. A claim that the work is safe, tested or complete is the thing under review. The report's basis says which claims held.
 - Read every line in scope. For a part that cannot be understood, ask the author or list it under "Not examined". In design mode, do not stop to ask: a part that turns on an unmade decision becomes a question for the author in the report. When the part is unclear because it allows two readings that give different results, that ambiguity is itself a candidate. Do not guess and move on.
-- Then check the suspicion recorded at step 1, if any, as its own item and before any pass: confirmed, ruled out (with the evidence), or untested (with the reason). The verdict opens with this state. A confirmed suspicion is a candidate like any other from here on.
+- Then check the suspicion recorded at step 1, if any, as its own item and before any pass. The result is provisional: the suspicion is a candidate like any other from here on, and the report gives its state after step 7.
 
 ### 3. Build the brief and set it aside
 
@@ -160,14 +162,15 @@ Design mode adds two end states, "question for the author" and "gap"; `reference
 
 ### 8. Reconcile with the ledger
 
-Match every candidate that step 7 confirmed or left unresolved against the findings from the brief.
+Match every candidate from step 7, rejected ones included, against the findings from the brief.
+A matched candidate is recorded on the existing finding (a note, a raised-again note or a state change) and is never raised as a new one.
 Two reports are the same finding when they name the same mechanism (the same missing or wrong step, on the same data) at the same anchor: `path#symbol` in code, `path § heading` in a document.
 The anchor is where the mechanism is stated: the code that does it, or the section that decides it. A place that only uses or inherits it (a caller of the faulty function, a section that relies on another section's rule) is not another anchor. Several places inside one anchor are one finding with several evidence lines.
 The same mechanism stated at another anchor is a separate finding of the same class; its root cause names the first one.
 
 - Same as a rejected or dismissed finding: do not raise it, unless there is new evidence or the premise of the decision no longer holds. Then say what is new. Without either, list it under "Earlier findings in scope" as raised again and not reported.
 - Same as a fixed finding: when the candidate is confirmed, it is a regression. Report it under Findings with its existing identifier, marked as a regression, with the evidence as it is now. When it is unresolved, list it under Unresolved, and add a note to the fixed finding at step 9.
-- Same as an open finding: report it once, under its existing identifier.
+- Same as an open finding: report it once, under its existing identifier. At step 9, move it to `confirmed` or `rejected` with this review's verification; an unresolved candidate leaves it open with a note.
 
 ### 9. Record
 
@@ -176,7 +179,7 @@ Leave the changes uncommitted and tell the user where they are; committing the l
 
 - Give each finding every field the report needs (trigger, what did not prevent it, the searches, what a fix must do), so that the report's finding blocks can be printed from the ledger.
 - Before naming a class, list the keys already in use and reuse one whose root cause pattern fits.
-- Record rejected candidates too: they are what stops the next review from raising them again. Record unresolved candidates as open, with what would settle them.
+- Record rejected candidates that match no finding too: they are what stops the next review from raising them again. Record unresolved candidates that match no finding as open, with what would settle them.
 - Record a closed finding this review raised again as the README describes, so the ledger counts it.
 - Record the names of the passes as `references/code-passes.md` or `references/design-passes.md` gives them.
 - Do not dismiss anything; a dismissal is a person's decision. Do not write or change checks; learning from the ledger is a separate task the user starts.
@@ -207,7 +210,7 @@ Severity follows from consequence and reachability, both stated in the finding, 
 | low | Correct today; costly later | Correct as written; costly to change later |
 
 When part of a consequence depends on an unresolved item, rate the finding by the part that is confirmed, and state the rest as an inference that names the unresolved item.
-An unresolved candidate carries the severity it would have if confirmed, so that the reader can weigh what settling it is worth.
+An unresolved or rejected candidate carries the severity it would have if confirmed, so that the reader can weigh what settling it is worth and the ledger can record it.
 
 Do not attach a confidence number.
 The verification state from step 7 says how sure the review is, and it rests on evidence, not on self-assessment.
@@ -215,20 +218,20 @@ The verification state from step 7 says how sure the review is, and it rests on 
 ## Readiness mode
 
 Use it before work from this session is committed, pushed or sent to review.
-Skip it when the change touches no code, configuration or tests, or when the user says to commit without checks; say which steps were skipped.
+Skip it when the change touches no code, configuration or tests, or when the user says to commit without running anything; say which steps were skipped.
 It produces the entry evidence that step 1 of a real review asks for.
-Here the author checks its own work, so it may edit: step 3 removes what the task did not need.
+Here the author checks its own work, so it may edit: step 3 removes what the task did not need. Inside a review of partly own work it does not edit (see Modes).
 It is not a review, because the author cannot review their own work independently.
 
 A review by other people costs their time, and its findings can be recorded against the author and have consequences for them.
 The review must therefore never be the first place a defect in this work can show.
 
-1. Run the project's checks on the final state, after the last edit. Keep the output.
+1. Run the project commands on the final state, after the last edit. Keep the output.
 2. Exercise the changed behavior itself, not only its tests: call it, run it, or walk the changed path with a real input and a failing input.
 3. Read the full diff. Remove what the task did not need.
 4. For each new test, show that it fails when the behavior it covers is broken.
 5. Write the known gaps: what was not run, what could not be checked, what is assumed. These go into the commit or review description. A gap the author states is a different thing from a gap the reviewer has to find.
-6. Report: each check with its result, what was exercised and how, and the gaps. If a check fails, the work is not ready; say so in the first line. Do not commit, push or send it: fix it and rerun from step 1, or report the failure and ask. A failure that occurs at the base with the same output is reported as pre-existing and does not block.
+6. Report: each project command with its result, what was exercised and how, and the gaps. If a command fails, the work is not ready; say so in the first line, after the state of any suspicion the user named. Do not commit, push or send it. When the failure is in this session's change, fix it and rerun from step 1, at most twice; otherwise, or after that, report the failure and ask. When the same tests or rules fail at the base with the same messages, run in a separate worktree, report the failure as pre-existing; it does not block.
 
 Do not describe the work as verified beyond what steps 1 to 4 showed.
 
