@@ -31,5 +31,9 @@ No source gives numbers that fit a single project's ledger.
 | Retire a check when people stop finding it useful | Sadowski et al., static analysis at Google (Tricorder) | Summary |
 | Stored records are copied by later runs, so wrong ones spread; a lesson from one chance event misleads | Research on agent memory, 2025 to 2026 | Summary |
 
-One rule has no source: recording a miss and making the matching check mandatory.
-No review system examined for this skill uses a missed defect as a signal; they use only whether a raised finding was accepted.
+These rules have no source; they are this skill's own design:
+
+- Recording a miss and making the matching check mandatory. No review system examined for this skill uses a missed defect as a signal; they use only whether a raised finding was accepted.
+- Deciding whether an earlier run covered a miss from its scope, its date and, when git can tell, whether its commit contained the defect.
+- Counting closed findings that reviews raise again as noise against the class's check.
+- Writing the record in a worktree of the base branch, so that a change does not carry the record that judges it and concurrent branches do not hand out the same identifiers.

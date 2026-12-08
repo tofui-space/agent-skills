@@ -31,21 +31,23 @@ This skill is needed for the setup, for the decisions a person must make, and fo
 
 Terms used throughout:
 
-- **Finding**: one defect at one place, with evidence.
+- **Finding**: one defect, with one root cause, at one anchor (`path#symbol`, or `path § heading` for a document), with evidence.
 - **Defect class**: the kind of defect, named by a short key. Only the class carries over to later reviews and to other projects.
 - **Check**: the entry in `checks.md` for one class: when it applies and how to look for it.
 - **Run**: one review, with a recorded scope.
-- **Miss**: a real defect that came to light outside a review, in a place an earlier run had covered.
+- **Miss**: a real defect that came to light outside a review. It counts as missed when an earlier run had its place in scope; otherwise it lay outside every review's scope.
+- **Outcome**: a fact about a finding that does not rest on a reviewer's impression: a confirmation by evidence, a refutation, a verified fix, a regression, a miss, or a decision by the user.
 
 The record gets stricter in one direction only: from outcomes.
-A fix that was verified, a miss, and a decision by the user are outcomes.
-A reviewer's impression is not.
+Confirmations, regressions and misses make it stricter; refutations, false-positive dismissals and closed findings raised again make it looser.
+A reviewer's impression changes nothing.
 
 ## Precedence
 
 An explicit instruction from the user about where the ledger lives, which findings to record, or which thresholds to use overrides the defaults here.
 The rules in the installed `README.md` hold for every writer of the ledger; this skill does not relax them.
 This skill never changes product code and never stages or commits the ledger: version control of the record is the user's decision.
+It may run project code to reproduce a miss, when the working tree is left as it was (no changed file, no new file such as a bytecode cache).
 
 ## Find or set up the ledger
 
@@ -54,8 +56,12 @@ This skill never changes product code and never stages or commits the ledger: ve
 3. On yes: create the directory, copy `scripts/ledger.py` and `assets/README.md` from this skill into it, and run `python3 <dir>/ledger.py init`.
 4. Tell the user that the directory is new and not committed, and that a ledger only works when it is committed with the project, so that the next review can read it.
 
-When the installed `ledger.py` differs from the one in this skill, say so and ask before replacing it.
+Compare an installed ledger with this skill's copies: `cmp <dir>/ledger.py <skill>/scripts/ledger.py` and `cmp <dir>/README.md <skill>/assets/README.md`.
+When either differs, say so and ask before replacing it.
 The three data files are never replaced.
+
+The record belongs to the base branch, not to a change under review; the README's section "Where the ledger is read and written" says how to write it from a branch.
+After any task that wrote to the ledger, tell the user which of its files changed and that they are not committed.
 
 ## Tasks
 
@@ -64,25 +70,30 @@ The three data files are never replaced.
 | Record | A review produced findings, in this conversation or in a file | Findings in the ledger, each matched against what is already there |
 | Triage | The user gives verdicts on findings | State changes with the fields each state requires |
 | Follow-up | A fix exists for a finding | `fixed`, `partly-fixed` or still `confirmed`, verified in a run |
-| Miss | A defect came to light outside a review | A finding of kind `miss`, and a mandatory check when a run had covered the place |
-| Learn | Several runs exist, a miss was recorded, or the user asks what the reviews keep finding | Proposals to add, tighten, mechanize or retire checks; the user decides each |
+| Miss | A defect came to light outside a review | A confirmed finding of kind `miss`, and a mandatory check when a run had covered the place |
+| Learn | Several runs exist, a miss was recorded, or the user asks what the reviews keep finding | Proposals to add, promote, widen, narrow, mechanize or retire checks; the user decides each |
 | Status and upkeep | The user asks what is open, or the ledger has not been checked for a while | A short report, and entries that need a second look |
 
 ### Record
 
 Use this for findings from any source: a review in this conversation, a review report in a file, comments on a change, an audit.
 
-1. Establish the run. If the review recorded its own run, use it. Otherwise start one with the review's real scope, commit and date. A run without a scope cannot later be told apart from a run that covered everything, so ask for the scope when it is not stated.
-2. For each incoming finding, read the evidence it cites, at the commit of the run. A finding whose quote cannot be found at its location is returned to the reviewer as unsupported; it is not recorded.
-3. Write its root cause in one sentence, and choose its class key. Reuse an existing key when the root cause pattern in `checks.md` fits; create a key only when no existing one does.
-4. Match it against the ledger (`ledger.py list --path <anchor path>`). Apply the test: would one reasonable fix remove both? Then decide:
-   - Same root cause as a finding in `open`, `confirmed`, `partly-fixed` or `regressed`: do not record a second finding. Add nothing, and say which finding it matched.
-   - Same as a `fixed` finding: it came back. Set that finding to `regressed`.
-   - Same as a `rejected` or `dismissed` finding: record nothing unless the incoming finding brings new evidence or the premise of the dismissal changed. Say which of the two applies, or say that it was not raised again and why.
+1. **Establish the run.** If the review recorded its own run, use it. Otherwise start one with `--date` set to the review's date, and with its real scope and commit. A run without a scope cannot later be told apart from a run that covered everything, so ask for the scope when it is not stated. For `--independent`, `--contexts` and `--entry-evidence`, take what the review states and record `unknown` where it does not; the README defines each value. Do not guess them.
+2. **Read the evidence** each incoming finding cites, at the commit of the run (`git show <commit>:<path>`). When that commit is not in the repository, read the current file and say so. A finding whose quote cannot be found at its location is returned to the reviewer as unsupported; it is not recorded.
+3. **Match it** against the ledger before choosing anything else. Run `ledger.py list --path <path>` for each path its evidence cites, and `ledger.py list --class <key>` for the class it most likely has. Two reports are the same finding when they name the same mechanism at the same anchor (README rule 2). Then:
+   - Same as a finding in `open`, `confirmed`, `partly-fixed` or `regressed`: do not raise it again. Record a note on that finding with the run, and say which finding it matched.
+   - Same as a `fixed` finding: it came back. Check the report as in step 2 and with any reproduction it gives. If it holds, `set` the finding to `regressed` with the current evidence and who verified it. If it cannot be checked, record a note and leave it `fixed`.
+   - Same as a `rejected`, `dismissed` or `duplicate` finding: when the incoming finding brings new evidence or the premise of the decision changed, reopen it with `set <F-id> open` and say what is new. Otherwise record a note with `"raised_again": true` and nothing else.
    - Same as an `absent` finding: set it back to `open` or `confirmed`.
-   - No match: `raise` it.
-5. Carry over the verification the review did. A finding that a separate pass confirmed goes in with `then: confirmed`. A finding that was not verified goes in as `open`. Do not upgrade it.
-6. End the run with the result of every check the review ran, and with what it did not examine.
+   - No match, including the same mechanism at another anchor: go on to step 4.
+4. **Choose the class.** `ledger.py counters` lists every class key in use, with or without a check; `checks.md` holds the root cause pattern of those that have one. Reuse a key whose pattern fits. Create a key only when none does.
+5. **Fill the fields the review did not state.** Assign `severity` from the consequence and the README's definitions, and tell the user it was assigned here. Set `found_by` to the pass the review names, or to `review`. Set `pre_existing` only when the review was of a change. Never write evidence or a consequence the review does not support.
+6. **Carry over the verification the review did.** Do not upgrade it.
+   - Verified by a separate pass or person: `then: confirmed` with `independent: true`.
+   - Verified by the reviewer who raised it (it ran the code, reproduced the failure): `then: confirmed` with `independent: false`.
+   - Not verified: leave it `open`, with `settle_by` when the review says what would settle it.
+7. **End the run** with the result of every check the review reports. For a `mandatory` check in scope that the review does not mention, record `not-run` with the reason "not reported by the review"; the tool will not end the run without it. Record `not_examined` as the review states it, or the single item "not stated by the review". Record `passes` as the review names them, or none.
+8. **Tell the user** the run, what became of each incoming finding, which findings need a decision (offer Triage), and that the ledger files changed and are not committed.
 
 ### Triage
 
@@ -108,25 +119,31 @@ A fix is a claim until a run verified it.
 
 A miss is the most valuable entry in the ledger: it is the only signal that says the reviews are too weak, and not too noisy.
 
-1. Record it with `raise`, `"kind": "miss"`, how it came to light, and the same evidence a finding needs.
-2. The tool lists the earlier runs whose scope covered the place. When there is one, it sets the check for that class to `mandatory`, creating a skeleton block when no check exists.
-3. Fill in the block now: the rule, the root cause pattern, and how to look. Derive "how to look" from what would have found this defect in the run that missed it. Read `references/learning.md` for the wording rules.
-4. Say which pass of the earlier review should have caught it, when the run recorded its passes.
-5. When no run had covered the place, say so: no review missed it, and the useful question is why the place was never in scope.
+1. **Verify it.** A miss is recorded as `confirmed`, so this task verifies it before recording, and is the verifier (`independent: true`: it did not raise the report). Read the evidence at the commit where the defect was seen, or at the current commit when that is not known, and record that commit in `commit`. Reproduce the failure when a call or a test can show it without changing the working tree. When it cannot be verified, record nothing and tell the user what would verify it.
+2. **Match it** as in Record step 3. A miss that is an existing finding is not a new one: a `fixed` finding becomes `regressed`, a closed finding is reopened with the miss as its new evidence, and an open one gets a note.
+3. **Raise it** with `"kind": "miss"`, `found_how`, `found_on`, and `introduced_by` when the commit that introduced it can be found (`git log -S '<quote>' -- <path>`). The tool prints the earlier runs that had one of its places in scope before it came to light, with the passes each recorded. When there is one, it sets the check for that class to `mandatory`, and creates a skeleton block when no check exists.
+4. **The check block.** What to write depends on what the tool found:
+   - A skeleton it just created: fill in the rule, the root cause pattern, how to look, a scope as narrow as the evidence, and the sources. Derive "how to look" from what would have found this defect in the run that missed it. Read `references/learning.md` for the wording rules. Write it without asking: an outcome set its status. Leave "Confirmed by the user: no".
+   - A block that was `candidate` or `active` before the miss: add the miss to `Sources`. Its wording failed once; do not reword it, propose a stronger form under Learn.
+   - A block that was already `mandatory`: add the miss to `Sources` and nothing else. The check failed while it was required, so the next step is a test, a lint rule or a type, proposed under Learn.
+   - Change nothing else in a block the user confirmed without asking.
+5. **Name the pass that should have caught it.** For each run the tool listed, name the pass among its recorded passes whose question covers this defect. When a run recorded no passes, say so; do not guess one.
+6. **When no run had covered the place,** say so: no review missed it, and the useful question is why the place was never in scope.
+7. **Tell the user** the finding, the runs that covered it, the change to the check, and that the ledger files changed and are not committed.
 
 ### Learn
 
 Read `references/learning.md` before this task.
 In short:
 
-1. Run `ledger.py counters` and `ledger.py learn`.
-2. Turn each proposal into one concrete change and show it to the user in one or two lines: the class, the change, the evidence.
-3. Apply what the user confirms, one block of `checks.md` at a time.
-4. For a class that came back, propose a test, a lint rule or a type before a reworded check. A stronger check that a machine runs removes the class from review; a reworded sentence does not.
+1. Run `ledger.py counters`, then `ledger.py learn`. `learn` records that it ran, which is what "since the last time" in `learning.md` counts from.
+2. Turn each proposal into one concrete change and show it to the user in one or two lines: the class, the change, the findings it rests on.
+3. A `candidate` block may be written without asking, because reviews do not run candidates; say that it was written. Every other change waits for the user's yes, and is applied one block of `checks.md` at a time.
+4. For a class that came back, propose a test, a lint rule or a type before a reworded check. A check that a machine runs removes the class from review; a reworded sentence does not.
 
 ### Status and upkeep
 
-- `ledger.py report` for what still needs work; `ledger.py counters` for the picture per class.
+- `ledger.py report` for what still needs work; `ledger.py counters` for the picture per class; `ledger.py block <F-id>` to print a finding in a review report's form.
 - `ledger.py stale` for dismissals due for recheck, anchors whose file is gone, and findings left unverified. Each line needs a decision; do not resolve them silently.
 - `ledger.py check` after any hand edit of `checks.md`.
 
@@ -135,7 +152,7 @@ In short:
 These hold in every task.
 
 - **Small edits only.** Change one block or append one event. Never rewrite `checks.md` as a whole, and never summarize or compact the `.jsonl` files. A rewrite in one pass loses the detail that makes an entry usable.
-- **A model proposes; an outcome or the user promotes.** A check written by a model starts as `candidate`. It becomes `active` when the user confirms it. The one automatic promotion is a miss, because a miss is an outcome.
+- **A model proposes; an outcome or the user promotes.** A check written by a model starts as `candidate`, and becomes `active` when the user confirms it. The one automatic promotion is a miss in a covered place, because a miss is an outcome.
 - **One occurrence is an anecdote.** Do not generalize a single finding into a rule for the whole project. Scope the check to where it was seen until a second, separate occurrence widens it.
 - **Keep the rejected.** A check the user rejected stays in `checks.md` with status `rejected`, so that later sessions do not propose it again.
 - **Keep it short.** A review loads only the checks whose scope matches, up to a limit (12 by default). A ledger with more active checks than reviews can run is a ledger nobody follows; retire before adding.
@@ -143,7 +160,7 @@ These hold in every task.
 
 ## Reference files
 
-- `assets/README.md`: the ledger's own documentation: files, states, required fields, dismissal reasons, check format, commands. It is installed into the project. Read it before the first command in a session.
+- `assets/README.md`: the ledger's own documentation: files, where it is read and written, states, required and optional fields, run values, dates, dismissal reasons, check format, commands. It is installed into the project. Read it before the first command in a session.
 - `scripts/ledger.py`: the tool. Installed into the project; run it from there.
-- `references/learning.md`: how to write a check, the order of durable forms from a test down to a check, the thresholds, carrying a class to other projects, and what goes wrong when a record grows. Read for Learn and for step 3 of Miss.
+- `references/learning.md`: the proposals and their thresholds, how to write a check, the order of durable forms from a test down to a check, carrying a class to other projects, and what goes wrong when a record grows. Read for Learn and for step 4 of Miss.
 - `references/sources.md`: where each rule comes from, and which sources were read in full. Read when the user asks why a rule exists.

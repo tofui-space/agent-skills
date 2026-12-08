@@ -16,7 +16,7 @@ How outcomes recorded in the ledger become checks that later reviews run, and ho
 ## When to run this
 
 - After a miss is recorded.
-- When the ledger holds three or more ended runs since the last time.
+- When the ledger holds three or more ended runs since the last time. `ledger.py learn` records each time it runs and prints how many runs ended since; `--dry-run` prints without recording.
 - When the user asks what the reviews keep finding, or how to stop a kind of defect.
 
 Do not run it after every review.
@@ -29,36 +29,51 @@ One run rarely adds an outcome, and a learning step without new outcomes only re
 | Column | Meaning |
 |---|---|
 | raised | Findings of this class, in any state |
-| confirmed | Findings that reached `confirmed` at any time |
+| confirmed | Findings that reached `confirmed` at any time, misses included |
 | rejected | Findings refuted in verification |
 | false positive | Findings a person dismissed as `false-positive` or `not-applicable` |
-| missed | Findings of kind `miss` |
-| clean runs since | Runs that ran the check and found nothing, after the last confirmed finding or miss |
+| raised again | Times a review raised a closed finding of this class again, with no new evidence |
+| missed | Misses in a place an earlier run had in scope |
+| outside scope | Misses in a place no run had in scope: real defects that no review missed |
+| regressed | Times a fixed finding of this class came back |
+| clean runs since | Runs that ran the check and found nothing, after the last confirmed finding, miss or regression |
 
-Two of these are outcomes that tighten: confirmed and missed.
-Two are outcomes that loosen: rejected and false positive.
+A class with no findings yet appears when it has a block in `checks.md`, so the table also lists every class key in use.
+
+Confirmed, missed and regressed make the record stricter.
+Rejected, false positive and raised again make it looser.
 `raised` alone says nothing; a class raised ten times and confirmed never is noise.
+
+An occurrence is one separate time the class showed up: each run with a confirmed finding of the class counts once, and each miss and each regression counts once.
 
 ## The proposals
 
 `ledger.py learn` prints proposals from these rules.
-The numbers are this skill's defaults; the user can change them with `--mechanize-after`, `--retire-after` and `--relax-after`.
+The numbers are this skill's defaults; the user can change them with `--mechanize-after`, `--narrow-after`, `--retire-after` and `--relax-after`.
 They are small counts on purpose: one project's ledger never holds enough entries for a rate to mean anything.
 
 | Condition | Proposal | Who decides |
 |---|---|---|
-| A miss exists for the class | Status `mandatory` | Automatic: the tool sets it when the miss is recorded |
-| Confirmed at least once and no check exists | Write a `candidate` check | The user confirms before it becomes `active` |
-| Two occurrences (confirmed runs plus misses) | Replace the review check with a test, a lint rule or a type | The user |
-| Three rejected or false-positive findings and none confirmed or missed | Retire the check | The user |
+| A miss in a covered place | Status `mandatory` | Automatic: the tool sets it when the miss is recorded; `learn` repeats it only when that did not happen |
+| A miss outside every run's scope | Ask why that place was never reviewed | The user |
+| Confirmed at least once and no check exists | **Add**: write a `candidate` check, scoped to where the findings are | May be written without asking; it becomes `active` when the user confirms it |
+| A `candidate` check and two occurrences | **Promote** it to `active` | The user |
+| A confirmed finding of the class outside the check's `Scope` | **Widen** the scope to include that place | The user |
+| Two occurrences | **Mechanize**: replace the review check with a test, a lint rule or a type | The user |
+| At least one confirmed, and two rejected, false-positive or raised-again findings | **Narrow**: add a false-positive shape taken from the refuting evidence | The user |
+| Three rejected, false-positive or raised-again findings and none confirmed or missed | **Retire** the check | The user |
 | `mandatory`, and five runs in scope found nothing since the last hit | Return to `active` | The user |
 
-Present each proposal as one concrete change, in one or two lines: the class, the change, and the findings it rests on.
-Apply only what the user confirms.
+Add, promote and widen make the reviews look at more; narrow and retire make them raise less that turns out wrong.
 
-When a class came back while its check was already `active` or `mandatory`, the check failed.
+Present each proposal as one concrete change, in one or two lines: the class, the change, and the findings it rests on.
+Write a `candidate` block when the add proposal is clear and say that it was written; apply every other proposal only when the user confirms it.
+
+When a class came back (a miss or a regression) while its check was already `active` or `mandatory`, the check failed.
 Do not reword it and try again: a second wording of the same instruction fails the same way.
 Go to the next section.
+
+The one change to such a check that is not a rewording: when a false-positive shape in the block describes the code where the class came back, that shape let it through. Propose removing or narrowing that shape, with the finding as evidence.
 
 ## Choosing the form: strongest first
 
@@ -70,8 +85,12 @@ For each class that has an outcome, try these forms in order and stop at the fir
 3. **Tell the author before the review.** One conditional line in the project's coding standard or contribution checklist, where the author reads it while writing.
 4. **Tell the reviewer.** A check in `checks.md`.
 
+Before proposing a test or a rule, search the project for one that exists.
+A test that exists but does not run as a gate (in continuous integration, or before a merge) has not removed the class: the code that brought the class back passed by it.
+Propose making it a gate, and do not set `mechanized` until it is one.
+
 For forms 1 and 2, propose the change; do not make it as part of this task.
-When it exists, set the check to `mechanized` and name the test or rule in `Mechanical check`.
+When it exists and gates, set the check to `mechanized` and name the test or rule in `Mechanical check`.
 Reviews then confirm only that it still exists and still runs.
 
 ## Writing a check
@@ -79,8 +98,8 @@ Reviews then confirm only that it still exists and still runs.
 - **Rule**: one conditional sentence: "When <condition>, check <what>." A sentence without a condition applies everywhere and is skipped everywhere.
 - **Root cause pattern**: the mechanism in one sentence, in terms that fit code the pattern has not been seen in yet. "A value from outside the module reaches arithmetic without a range check", not "late_fee accepts negative days".
 - **How to look**: an action with a reportable result. Derive it from what would have found the recorded finding: which files to list, what to search for, which question to answer for each hit. "Be careful with input validation" is not an action.
-- **False-positive shapes**: take them from the `rejected` findings of the class and their refuting evidence. Each shape tells a later reviewer when not to raise it.
-- **Patterns that failed**: searches that were tried and returned mostly noise. Recording them saves the next reviewer the same dead end.
+- **False-positive shapes**: take them from the `rejected` findings of the class and their refuting evidence, and from the closed findings that reviews raised again (`ledger.py show <F-id>` lists the notes). Each shape tells a later reviewer when not to raise it. A shape describes code that is correct; a shape that says "this is not a false positive" belongs in the rule instead.
+- **Patterns that failed**: searches that were tried and returned mostly noise. The `searches` field of the class's findings holds the searches reviews tried. Recording them saves the next reviewer the same dead end.
 - **Scope**: as narrow as the evidence. One finding in one module scopes the check to that module. Widen it only after a second, separate occurrence elsewhere.
 - **Sources**: the finding identifiers the check rests on. A check without sources cannot be re-examined when it is doubted.
 - **Revisit when**: the change that would make the check unnecessary or wrong.
@@ -127,4 +146,4 @@ Each risk below has one countermeasure in this skill or in the ledger's rules.
 | A dismissed finding hides a real regression | A dismissal covers one finding at one anchor and lapses with its premise |
 | The record narrows what a reviewer looks at | The record is used in a second, targeted pass. A reviewer's first passes should be made without the brief, so that they are not steered by it. |
 | A summary pass erases detail | Small edits only; the event files are never compacted |
-| A change edits the record that judges it | The ledger is read from the base branch |
+| A change edits the record that judges it | The ledger is read and written on the base branch, in a separate worktree |
