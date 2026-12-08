@@ -66,6 +66,13 @@ When the change under review itself edits the ledger directory, say so in the re
 
 When the work under review is already on the base branch (a module at a commit, a design document), read and write the ledger in place.
 
+Until the review's targeted pass, leave the ledger directory out of every search of the repository: its files hold the earlier findings verbatim.
+
+A run that is recorded at the end of a review gives `run-start` the date the review began (`--date`).
+
+A finding raised in the review of a change exists only in that change until it merges; the run's commit says where it was seen.
+When the change is abandoned, set each of its findings that is still open, confirmed or regressed to `absent`, with `last_seen_run` the review's run and the note "change abandoned".
+
 ## States of a finding
 
 | State | Meaning | Required to enter it |
@@ -81,11 +88,11 @@ When the work under review is already on the base branch (a module at a commit, 
 | `regressed` | Was fixed and came back | `reintroduced_by`, `seen_in_run`, `evidence`, `verified_by`, `independent`, `evidence_checked` |
 
 - `verified_by`: who verified it, in a few words, for example "refutation pass, separate context" or "the reviewer who raised it".
-- `independent`: `true` when the verifier is not the pass or person that raised the finding.
+- `independent`: `true` when the verifier is not the pass or person that raised the finding, and did not see its reasoning. A refutation run in the same context as the passes is `false`.
 - `evidence_checked`: what was opened, run or searched, and what it showed.
 - `refuting_evidence`: the quote and location that refute it. For a finding that depends on something existing (a caller, a thread, a requirement), a search that could have found it and did not, with what was searched.
 - `reintroduced_by`: the commit that brought it back, as `<sha> <subject>`, or `unknown`.
-- `evidence` on `regressed`: the quotes and locations at the commit of the run that saw it come back; the old ones may no longer exist.
+- `evidence` on `regressed`: the quotes and locations at the commit of the run that saw it come back; the old ones may no longer exist. A regression may also carry `severity`, `trigger`, `not_prevented_by`, `searches` and `fix_must` as they are now; they replace the earlier values when the finding is read or printed.
 
 A report that a fixed finding came back, which nobody verified, does not move it to `regressed`. Record a note on it, and leave it `fixed` until a run verifies the report.
 

@@ -83,6 +83,9 @@ REQUIRED_TO_LEAVE = {
 
 # Fields any state change may carry besides the required ones.
 CHANGE_OPTIONAL = ("note", "run")
+# Fields a regression may carry to describe the finding as it is now. They
+# replace the values from the raise when the finding is read.
+REGRESSION_OPTIONAL = ("severity", "trigger", "not_prevented_by", "searches", "fix_must")
 
 RAISE_REQUIRED = (
     "class", "title", "anchor", "root_cause", "evidence",
@@ -183,6 +186,10 @@ def fold_findings():
         elif kind == "state" and event.get("id") in findings:
             finding = findings[event["id"]]
             finding["state"] = event["to"]
+            if event["to"] == "regressed":
+                for field in REGRESSION_OPTIONAL + ("evidence",):
+                    if field in event:
+                        finding[field] = event[field]
             finding["history"].append({k: v for k, v in event.items() if k not in ("event", "id")})
         elif kind == "note" and event.get("id") in findings:
             findings[event["id"]]["notes"].append(
@@ -643,7 +650,8 @@ def validate_change(current, change, runs, findings, stored=False):
     needed = list(REQUIRED_ON_ENTRY.get(target, ()))
     needed += [f for f in REQUIRED_TO_LEAVE.get(current, ()) if f not in needed]
     if not stored:
-        reject_unknown(change, ["to"] + needed + list(CHANGE_OPTIONAL),
+        optional = list(CHANGE_OPTIONAL) + (list(REGRESSION_OPTIONAL) if target == "regressed" else [])
+        reject_unknown(change, ["to"] + needed + optional,
                        f"a change from '{current}' to '{target}'")
     missing = [f for f in needed if change.get(f) in (None, "", [])]
     if missing:
@@ -654,6 +662,8 @@ def validate_change(current, change, runs, findings, stored=False):
         fail(f"reason must be one of {', '.join(DISMISS_REASONS)}")
     if target == "regressed":
         validate_evidence(change["evidence"])
+        if change.get("severity") and change["severity"] not in SEVERITIES:
+            fail(f"severity must be one of {', '.join(SEVERITIES)}")
     for field in ("verified_in_run", "last_seen_run", "seen_in_run", "run"):
         if change.get(field) and change[field] not in runs:
             fail(f"{field}: unknown run {change[field]}")
@@ -798,11 +808,8 @@ def cmd_block(args):
             title += " (regression of a fixed finding)"
         lines = [f"### {fid} · {f['severity']} · {title}", ""]
         lines.append(f"- **Root cause:** {f['root_cause']}")
-        evidence = f["evidence"]
         current = [s for s in f["history"] if s.get("to") == "regressed"]
-        if current:
-            evidence = current[-1]["evidence"]
-        for piece in evidence:
+        for piece in f["evidence"]:
             lines.append(f"- **Evidence:** `{piece['quote']}` ({piece['location']})")
         if f.get("trigger"):
             lines.append(f"- **{'Condition' if design else 'Trigger'}:** {f['trigger']}")
@@ -815,8 +822,7 @@ def cmd_block(args):
             lines.append(f"- **Reintroduced by:** {current[-1]['reintroduced_by']}")
         step = last_verification(f)
         if step:
-            who = ("a context that did not raise it" if step.get("independent")
-                   else "the context that raised it")
+            who = "independent" if step.get("independent") else "not independent"
             text = step.get("evidence_checked") or step.get("refuting_evidence")
             lines.append(f"- **Verified:** {text} ({step['verified_by']}; {who})")
         elif f["state"] == "open":
