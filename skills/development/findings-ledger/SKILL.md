@@ -145,7 +145,7 @@ In short:
 ### Status and upkeep
 
 - `ledger.py report` for what still needs work; `ledger.py counters` for the picture per class; `ledger.py block <F-id>` to print a finding in a review report's form.
-- `ledger.py stale` for dismissals due for recheck, anchors whose file is gone, and findings left unverified. Each line needs a decision; do not resolve them silently.
+- `ledger.py stale` for dismissals due for recheck, anchors whose file is gone, and findings still open after two later runs. Each line needs a decision; do not resolve them silently.
 - `ledger.py check` after any hand edit of `checks.md`.
 
 ## Rules that keep the record honest

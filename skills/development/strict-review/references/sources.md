@@ -37,7 +37,9 @@ These rules are this skill's own design. They follow from the research above and
 
 - The brief is built before the independent passes and first used after them.
 - Work written by the reviewer gets a readiness check and not a review.
-- One finding is one mechanism at one anchor; the same mechanism at another anchor is a separate finding of the same class.
+- One finding is one mechanism at one anchor; the same mechanism at another anchor is a separate finding of the same class. The anchor is where the mechanism is stated; a place that only relies on it is a searched sibling, not another anchor.
 - The size limits for a small scope (about 200 changed lines, about five pages) and the number of passes run under them.
 - The design end states "question for the author" and "gap", and the rule that a candidate turning on both a missing fact and a missing decision is a question.
 - The record is written on the base branch, never into the work under review.
+- A separate context is a fresh agent that can open and search the files in scope where they are; a pasted copy does not count.
+- An unresolved candidate carries the severity it would have if confirmed; an ambiguity is confirmed when one of its readings breaks a stated goal.

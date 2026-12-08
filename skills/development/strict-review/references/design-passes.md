@@ -22,10 +22,10 @@ There is no change and no base: "pre-existing" findings and the step 1 test comp
 ## Entry conditions for a design
 
 A design can be reviewed only against something.
-At step 1, read only the sections that state these, and find in the document, or ask for:
+At step 1, read only the header and the sections that state these, and find in the document, or ask for:
 
 - **Goals and non-goals**: what it must achieve and what it leaves out on purpose.
-- **Constraints**: what it may not change, and the limits it must stay within.
+- **Constraints**: what it may not change, and the limits it must stay within. A constraint stated inside a goal or a non-goal (a time limit, "the payload format does not change") counts as stated.
 - **The decision asked for**: what the reader is expected to approve.
 - **The main uses**: the three to five situations it has to serve.
 
@@ -44,9 +44,10 @@ Write the Failure pass's list now, before step 2 reads the document in full (see
 
 Always run Scenario walk, Failure and Consistency.
 Add the others when the design has the thing they examine: an interface for Consumer, something that is deployed or run for Operator, stored data or data from outside for Trust and data.
-Run Change and Alternatives when a decision is expensive to reverse (it creates stored data, a public interface, or something other teams build on), or when the document has its own section on alternatives.
+Run Change when a decision is expensive to reverse: it creates stored data, a public interface, or something other teams build on.
+Run Alternatives when a decision is expensive to reverse, or when the document has its own section on alternatives.
 
-**Small document.** When the document is under about five pages, run the three passes above and at most two others: those where the design is most likely to be wrong.
+**Small document.** When the document is under about five pages, run the three passes above and at most two others, even when more of the rules above apply: the two where the design is most likely to be wrong.
 List the rest as not run, with the reason "small scope".
 
 **Names for the record.** `scenario-walk`, `failure`, `consumer`, `operator`, `change`, `alternatives`, `consistency`, `trust-and-data`, then `sweep` and `refute`.
@@ -63,7 +64,7 @@ A design that reads well as a description often has no answer for the third step
 
 Assume the design was built, a year passed, and it failed.
 Write the most likely reasons before reading the document in full, one list per area: load and growth of data, partial failure of a dependency, migration from what exists today, daily operation, misuse.
-With separate contexts, give this pass only the purpose statement, the goals and the main uses for that step. In one context, write the list right after step 1.
+With separate contexts, give this pass only the title, the decision asked for, the goals and the main uses for that step. In one context, write the list right after step 1 from the same parts. The purpose statement of step 2 does not exist yet.
 Then look for each reason in the document.
 A reason the document does not address is a candidate.
 
@@ -93,7 +94,7 @@ A design where the likely change touches every part has a boundary in the wrong 
 
 - Does the document state the alternatives that were considered, and why each was rejected? Is "leave it as it is" among them?
 - What would it cost to reverse this decision after it is built?
-- Does the reason given for the choice still hold if one stated assumption is wrong? A decision that flips when one assumption moves is a sensitivity point; report it even when the decision is sound.
+- Does the reason given for the choice still hold if one stated assumption is wrong? A decision that flips when one assumption moves is a sensitivity point; report it even when the decision is sound. An assumption that is already false is a finding, not a sensitivity point.
 
 ### Consistency
 
@@ -119,7 +120,9 @@ Add when the design stores data or accepts it from outside.
 A candidate that cannot name what it breaks is not a finding; see the end states below.
 
 One finding is one mechanism at one anchor (`path § heading`).
-The same mechanism in two sections is two findings of the same class; two mechanisms in one section are two findings.
+The anchor is the section that states the mechanism. A section that only relies on it, or where its effect is largest, is not another anchor; list it in "Siblings searched".
+A second section that states its own rule with the same fault is a second finding of the same class; two mechanisms in one section are two findings.
+One mechanism that breaks two goals is one finding with two "Breaks" lines. When the two goals cannot both hold, also ask the author which governs.
 
 ## End states of a design candidate
 
@@ -127,13 +130,14 @@ Besides confirmed, rejected and unresolved, a design candidate can end in two mo
 
 | State | When | Goes to |
 |---|---|---|
-| Confirmed | It breaks a stated goal, requirement or constraint, with the evidence above | Findings |
+| Confirmed | It breaks a stated goal, requirement or constraint, with the evidence above; or it allows two readings with different results, and at least one reading breaks a stated goal or main use | Findings; for an ambiguity, "Breaks" names what that reading breaks |
 | Rejected | Another section, a linked document or the existing system answers it | Raised and refuted |
 | Unresolved | It turns on a fact nobody could establish here, such as how an outside system behaves | Unresolved, with what would settle it |
 | Question for the author | It turns on a requirement nobody stated: the answer is a decision, not a fact | Questions for the author, with why the answer matters |
 | Gap | A part the passes ask for is missing (rollback, a way to know it is broken, the "leave it as it is" alternative, how data is removed) and no stated goal requires it | Gaps, with the sections searched and what the gap leaves open |
 
 When a candidate turns on both a missing fact and a missing decision, it is a question; name the fact in it.
+When a stated goal requires part of a missing piece, that part is a finding and the rest is a gap.
 Do not present a guess about an unstated requirement as a defect.
 
 ## Outputs only a design review has
@@ -151,6 +155,8 @@ List them in the basis as read as evidence.
 
 - A defect in them that the design depends on belongs in the finding about the design, usually as a wrong picture of the existing system.
 - Any other defect seen in them goes under "Outside the scope", with how far it was checked: run, read, or only seen.
+- They can be run in a scratch copy, under the rule in "Precedence".
+- When a consequence depends on a part of the existing system that is not in the repository, take what the design states about that part as given, rate the finding on it, and open an unresolved item for whether the part really behaves so.
 
 ## Sibling sweep and refutation in a design
 

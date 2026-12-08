@@ -20,7 +20,7 @@ Leave out a section that has no content, except "Not examined": write "Nothing i
 ```markdown
 # Review: <target>
 
-**Verdict:** <one sentence: the blocking findings by identifier, or that no confirmed finding blocks>
+**Verdict:** <one sentence: the blocking findings by identifier, or that no confirmed finding blocks; when the user asked whether to approve or merge, answer that first>
 
 ## Basis
 
@@ -45,7 +45,7 @@ Leave out a section that has no content, except "Not examined": write "Nothing i
 
 ## Unresolved
 
-<candidates neither confirmed nor refuted, each with what would settle it>
+<one short entry per candidate neither confirmed nor refuted, not a full finding block: identifier, the severity it would have if confirmed, the candidate in one line, and what would settle it>
 
 ## Raised and refuted
 
@@ -81,7 +81,7 @@ Design mode adds, after "Unresolved":
 
 ## Sensitivity points
 
-<decisions that depend on one assumption, with the assumption>
+<decisions that depend on one assumption that holds today, with the assumption; an assumption already false is a finding>
 
 ## Non-risks
 
@@ -135,7 +135,7 @@ It is not a patch and not a design for one.
 
 ## Wording rules
 
-- One finding per mechanism at one anchor (`path#symbol`, or `path § heading`). Several places inside one anchor are one finding with several evidence lines. The same mechanism at another anchor is its own finding; its root cause names the first one.
+- One finding per mechanism at one anchor (`path#symbol`, or `path § heading`). Several places inside one anchor are one finding with several evidence lines. The same mechanism stated again at another anchor is its own finding; its root cause names the first one. A place that only uses or relies on the mechanism goes in "Siblings searched".
 - Quotes are verbatim and short: the lines that show the defect, not the whole function.
 - State an inference as an inference, in the sentence that makes it. Do not state as fact what was not opened and read.
 - A confirmed finding may point at an unresolved item for the part of its consequence that depends on it; say so in the consequence.

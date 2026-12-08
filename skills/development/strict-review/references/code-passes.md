@@ -19,6 +19,7 @@ Each pass reads the whole scope with one question in mind.
 A pass that covers every concern at once finds what is easy to see from all of them and misses what only one of them shows.
 
 **Small scope.** When the change is under about 200 changed lines, run the three passes above and at most two others: those where the change is most likely to be wrong.
+When step 1 listed a removed, skipped or weakened test, Tests as evidence takes one of the two places. When the change adds an entry point that callers outside the process reach, Trust boundary takes one.
 List the rest as not run, with the reason "small scope".
 More passes over a few lines repeat one reading, and in one context they cannot be told apart.
 
@@ -77,6 +78,7 @@ Add when the change adds, alters or removes tests.
 - Did the change remove, skip or weaken a test that existed at the base? Step 1 lists them.
 
 A missing test is a finding only when it leaves a named behavior of this change unchecked.
+A removed or weakened test goes into the "Not prevented by" line of the finding whose behavior it no longer checks. It is a finding of its own only when no such finding exists and it leaves a named behavior unchecked.
 
 ### Omissions
 
@@ -98,7 +100,8 @@ A candidate becomes a confirmed finding only with all four parts:
 4. **Not prevented by**: the guard, type or test that was looked for and is absent or insufficient, with the search that looked for it.
 
 A candidate with parts 1 and 3 but no trigger is unresolved, not confirmed.
-A path that no input reaches at this commit (a stub that never fails, a flag that is off) can be shown by injecting the failure in a scratch copy. The finding is then confirmed with that limit stated in the trigger, and its severity follows from reachability.
+A path that no input reaches at this commit (a flag that is off, a branch no caller takes) can be shown by injecting the failure in a scratch copy. The finding is then confirmed with that limit stated in the trigger, and its severity follows from reachability.
+A stub that stands in for an outside service does not make a failure unreachable when the service's documented contract includes that failure. The real service reaches it; the trigger names the contract.
 Names, comments and types state an intention; only the body states the behavior.
 When a finding depends on a definition that was not opened, open it or drop the finding.
 

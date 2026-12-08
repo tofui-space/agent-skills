@@ -47,8 +47,8 @@ Never add a finding to look thorough: an invented finding costs the author time 
 An explicit instruction from the user about scope, depth or report format overrides the defaults here.
 Where the project has its own rules for review evidence, the stricter rule applies.
 The reviewer does not change the work under review: no edits, no fixes, no cleanup.
-Running the work (its tests, a script in a scratch directory) is allowed when it leaves the working tree as it was: no changed file and no new one. Switch off caches that write into the tree, such as Python bytecode, or run a scratch copy.
-The one write is the record at step 9, and it goes to the base branch, never into the work under review.
+Running the work (its tests, a script in a scratch directory) is allowed when it leaves the working tree as it was: no changed file and no new one. Switch off caches that write into the tree, such as Python bytecode, or run a scratch copy. In design mode the same holds for the existing system the design describes.
+The only write is the record at step 9. It goes to a checkout of the base branch, as the ledger's `README.md` describes, never into the work under review.
 
 ## Modes
 
@@ -66,15 +66,16 @@ Say so, and recommend a review in a fresh context.
 
 ### 1. Entry
 
-Record before reading anything in depth (in design mode, read only the sections that state goals, constraints, the decision and the main uses):
+Record before reading anything in depth.
+In design mode, read only the header and the sections that state goals, non-goals, constraints, the decision and the main uses. When no section states one of these, look for it in the headings only; the rest waits for step 2.
 
 - **Target and scope**: what is reviewed; the paths in scope; the paths left out on purpose; the paths read only as evidence, such as an unchanged definition the scope depends on, or the existing system a design describes.
 - **Reference point**: the commit of the work and of its base. For a document: its version and date, the commit it was read at, and the commit of the existing system it is compared with; say when the document's date and the commit disagree.
-- **Independence**: whether the reviewer wrote any of the work, and whether separate contexts are available: a tool that starts a fresh agent which can read the files in scope. Without one, read "Without separate contexts" now.
+- **Independence**: whether the reviewer wrote any of the work, and whether separate contexts are available: a tool that starts a fresh agent which can open and search the files in scope where they are. An agent in another container, or one given a pasted copy, does not count: it cannot search beyond what it was given. Without such a tool, read "Without separate contexts" now.
 - **Entry evidence**: in code mode, the output of the project's checks that the author supplied: present, absent, or failed. A statement such as "fully tested" is a claim, not output. In design mode, the entry conditions in `references/design-passes.md`.
 
 A review is not the first test of the work.
-In code mode, run the checks the project itself names (its continuous integration configuration, contribution guide, README or package scripts) on the reference point when no output was supplied. Do not add tools the project does not configure.
+In code mode, run the checks the project itself names (its continuous integration configuration, contribution guide, README or package scripts) on the commit of the work when no output was supplied. Do not add tools the project does not configure.
 If a check fails, stop: report "not ready for review" with the failing output, and do not go on unless the user says to.
 Reviewing work that does not pass its own checks spends the review on defects a machine already found.
 
@@ -90,11 +91,13 @@ Before judging anything, establish what the work is for, from the work itself.
 
 - Write three to six lines: what it does, and the conditions that must hold for it to be correct.
 - List what the author claims: the description, commit messages, comments, the rationale section. These are claims to check, not facts. A claim that the work is safe, tested or complete is the thing under review. The report's basis says which claims held.
-- Read every line in scope. For a part that cannot be understood, ask the author or list it under "Not examined". When the part is unclear because it allows two readings that give different results, that ambiguity is itself a candidate. Do not guess and move on.
+- Read every line in scope. For a part that cannot be understood, ask the author or list it under "Not examined". In design mode, do not stop to ask: a part that turns on an unmade decision becomes a question for the author in the report. When the part is unclear because it allows two readings that give different results, that ambiguity is itself a candidate. Do not guess and move on.
 
 ### 3. Build the brief and set it aside
 
 Search the project for a review ledger: `**/review-ledger/findings.jsonl`.
+Leave the ledger's directory out of every other search until step 5; its files name the expected findings.
+In design mode, the base branch is the one the document will be merged into, normally the default branch.
 
 - **If one exists**: read the `README.md` beside it. It says how to read the ledger as it is on the base branch, not as the change under review left it. Run the brief command it documents, for the paths in scope, and save the output to a file in a scratch directory without reading it. It is opened at step 5.
 - **If none exists**: skip steps 5, 8 and 9, and say in the report that this review started without history and leaves none. Do not create a ledger; that is a setup the user chooses.
@@ -117,7 +120,7 @@ Now open the brief.
 
 - **Each check**: carry out its "How to look" and write one result line: found, not found (with what was searched), or not run (with the reason). A `mandatory` check must have a result line.
 - **Each finding still open in scope**: is it still present? Do not raise it again; note its state for step 8.
-- **Each closed finding in scope**: does the premise of its rejection or dismissal still hold? When its evidence has moved, note where it is now.
+- **Each closed finding in scope**: does the premise of its rejection or dismissal still hold? When its evidence has moved, say in the report where it is now. Add a note to the record only when the base branch moved it; a move made by the change under review is not on the base yet.
 - **Each file with confirmed findings before**: read it in full, even where the change touches one line.
 
 ### 6. Sibling sweep
@@ -130,6 +133,7 @@ For each candidate from steps 4 and 5:
 3. Keep each search with what it found, including the ones that found nothing. They go into the finding's "Siblings searched" line.
 
 A sibling at another anchor is its own candidate.
+The anchor is where the mechanism is stated: the code that does it, or the section that decides it. A place that only uses or inherits a mechanism stated elsewhere (a caller of the faulty function, a section that relies on another section's rule) is not another anchor; list it in "Siblings searched".
 Siblings outside the scope are listed in the report with how far each was checked, and not investigated further.
 
 ### 7. Refute
@@ -199,6 +203,7 @@ Severity follows from consequence and reachability, both stated in the finding.
 | low | Correct today; costly later | Correct as written; costly to change later |
 
 When part of a consequence depends on an unresolved item, rate the finding by the part that is confirmed, and state the rest as an inference that names the unresolved item.
+An unresolved candidate carries the severity it would have if confirmed, so that the reader can weigh what settling it is worth.
 
 Do not attach a confidence number.
 The verification state from step 7 says how sure the review is, and it rests on evidence, not on self-assessment.
@@ -252,7 +257,7 @@ Keep what can be kept:
 - Save the brief to a file at step 3 and open it only at step 5.
 - Run each pass as its own read of the scope with its own questions. Do not skip a part of the scope because an earlier pass already found something there.
 - The author's description was read at step 2 and cannot be withheld. Read it as claims.
-- In design mode, write the Failure pass's list right after step 1, before step 2 reads the document in full.
+- In design mode, write the Failure pass's list right after step 1, from the title, the decision asked for, the goals and the main uses, before step 2 reads the document in full.
 
 State in the report's basis that the passes and the refutation ran in one context, that neither was independent, and that the passes saw the author's description.
 
