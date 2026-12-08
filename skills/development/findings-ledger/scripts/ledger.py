@@ -210,6 +210,16 @@ def commit_known(commit):
     return bool(commit) and git("cat-file", "-e", f"{commit}^{{commit}}")[0] == 0
 
 
+def first_token(value):
+    """`abc123 Add add-ons` -> `abc123`; the subject after a sha is for people."""
+    parts = str(value or "").split()
+    return parts[0] if parts else ""
+
+
+def exists_at(commit, path):
+    return git("cat-file", "-e", f"{commit}:{path}")[0] == 0
+
+
 def contains_commit(later, earlier):
     """True or False when git can tell whether `later` contains `earlier`; None otherwise."""
     if not (commit_known(later) and commit_known(earlier)):
@@ -285,14 +295,15 @@ def covering_runs(finding, runs):
     A run covers a defect when one of the defect's places (its anchor path or
     a path its evidence cites) was in the run's scope and not left out on
     purpose; the run started on or before the day the defect came to light;
-    and, when both commits are known to git, the run's commit contains the
-    commit that introduced the defect.
+    when the run's commit is known to git, that place existed at it; and, when
+    both commits are known to git, the run's commit contains the commit that
+    introduced the defect.
 
     Returns a list of (run id, remark).
     """
     places = finding_places(finding)
     found_on = finding.get("found_on") or finding.get("at") or "9999-12-31"
-    introduced = finding.get("introduced_by")
+    introduced = first_token(finding.get("introduced_by"))
     result = []
     for run_id, run in runs.items():
         if not run["ended"] or run_id == finding.get("run"):
@@ -302,6 +313,9 @@ def covering_runs(finding, runs):
         if not in_scope:
             continue
         if str(run.get("at", "")) > found_on:
+            continue
+        if commit_known(run.get("commit")) and \
+                not any(exists_at(run["commit"], p) for p in in_scope):
             continue
         remark = []
         if introduced:
@@ -390,6 +404,8 @@ def set_check_status(key, status, note):
         block.pop()
     at = next((i for i, l in enumerate(block) if l.startswith("Status:")), None)
     previous = None
+    if at is not None and block[at].split(":", 1)[1].strip() == status:
+        return "unchanged", status
     if at is None:
         block += [f"Status: {status}", f"Status note: {note}"]
     else:
@@ -450,7 +466,7 @@ def counters(findings, runs, checks=None):
         if ever_confirmed(finding):
             counter["confirmed"] += 1
             counter["ids"]["confirmed"].append(fid)
-            counter["places"].append(anchor_path(finding["anchor"]))
+            counter["places"].append((anchor_path(finding["anchor"]), fid))
             if finding.get("run") and finding["run"] not in counter["confirmed_runs"]:
                 counter["confirmed_runs"].append(finding["run"])
             counter["last_hit"] = max(counter["last_hit"], index(finding.get("run")))
@@ -662,12 +678,14 @@ def cmd_raise(args):
         then = item.pop("then", None)
         event = dict(item, event="raise", id=finding_id, at=today(args),
                      run=item.get("run"), after_run=(list(runs)[-1] if runs else None),
-                     kind=item.get("kind", "finding"),
-                     pre_existing=bool(item.get("pre_existing", False)),
-                     disclosed=bool(item.get("disclosed", False)))
+                     kind=item.get("kind", "finding"))
         covering = covering_runs(event, runs) if event["kind"] == "miss" else []
+        remarks = []
         if event["kind"] == "miss":
             event["covered_by_runs"] = [run_id for run_id, _ in covering]
+            if event.get("introduced_by") and not commit_known(first_token(event["introduced_by"])):
+                remarks.append(f"  note: introduced_by '{first_token(event['introduced_by'])}' is not a "
+                               "commit in this repository; coverage was judged by date and scope only")
         append_event(FINDINGS, event)
         findings[finding_id] = dict(event, state="open", history=[], notes=[])
         line = f"{finding_id} raised ({event['kind']}, {event['class']})"
@@ -675,7 +693,7 @@ def cmd_raise(args):
             append_event(FINDINGS, dict(then, event="state", id=finding_id, at=today(args)))
             findings[finding_id]["state"] = then["to"]
             line += f" -> {then['to']}"
-        print(line)
+        print("\n".join([line] + remarks))
         if event["kind"] != "miss":
             continue
         places = ", ".join(finding_places(event))
@@ -687,8 +705,11 @@ def cmd_raise(args):
                 event["class"], "mandatory",
                 f"miss {finding_id}, came to light {event.get('found_on') or today(args)}; "
                 f"earlier runs covered it: {', '.join(r for r, _ in covering)}")
-            was = f" (was {previous})" if previous else ""
-            print(f"  check '{event['class']}' {outcome}: Status is now mandatory{was}")
+            if outcome == "unchanged":
+                print(f"  check '{event['class']}' was already mandatory; its block is unchanged")
+            else:
+                was = f" (was {previous})" if previous else ""
+                print(f"  check '{event['class']}' {outcome}: Status is now mandatory{was}")
         else:
             print(f"  no ended run had {places} in scope before "
                   f"{event.get('found_on') or event['at']}: the defect lay outside every "
@@ -956,21 +977,21 @@ def cmd_learn(args):
             proposals.append((key, "ask why these places were in no review's scope",
                               f"found outside every review's scope: {ids(c['ids']['outside_scope'])}"))
         if c["confirmed"] and status is None:
-            scope = "; ".join(sorted({str(Path(p).parent) + "/" for p in c["places"]}))
+            scope = "; ".join(sorted({str(Path(p).parent) + "/" for p, _ in c["places"]}))
             proposals.append((key, f"write a candidate check scoped to {scope}",
                               f"confirmed and no check exists: {ids(hits)}"))
         if status == "candidate" and c["occurrences"] >= 2:
             proposals.append((key, "promote the check from candidate to active",
                               f"{c['occurrences']} separate occurrences: {ids(hits)}"))
         if check and status in ("candidate", "active", "mandatory"):
-            outside = sorted({p for p in c["places"] if not path_matches(p, check_scope(check))})
+            outside = [(p, f) for p, f in c["places"] if not path_matches(p, check_scope(check))]
             if outside:
-                proposals.append((key, f"widen Scope to include {'; '.join(outside)}",
-                                  f"confirmed outside the check's scope: {ids(hits)}"))
+                proposals.append((key, f"widen Scope to include {'; '.join(sorted({p for p, _ in outside}))}",
+                                  f"confirmed outside the check's scope: {ids([f for _, f in outside])}"))
         if c["occurrences"] >= args.mechanize_after and status != "mechanized":
             came_back = c["missed"] + c["regressed"]
             proposals.append((
-                key, "propose a test, lint rule or type that removes the class; "
+                key, "propose a type, test or lint rule that removes the class; "
                      "first look for one that exists but does not gate",
                 f"{c['occurrences']} occurrences: confirmed in {len(c['confirmed_runs'])} run(s) "
                 f"({ids(c['confirmed_runs'])}), missed {c['missed'] + c['outside_scope']} "
@@ -1010,6 +1031,9 @@ def cmd_check_set(args):
     if args.status not in CHECK_STATUSES:
         fail(f"status must be one of {', '.join(CHECK_STATUSES)}")
     outcome, previous = set_check_status(args.cls, args.status, f"{args.note} ({today(args)})")
+    if outcome == "unchanged":
+        print(f"check '{args.cls}' is already {args.status}; nothing changed")
+        return
     was = f" (was {previous})" if previous else ""
     print(f"check '{args.cls}' {outcome}: Status is now {args.status}{was}")
 

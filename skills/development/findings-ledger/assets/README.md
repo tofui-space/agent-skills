@@ -43,7 +43,7 @@ The tool refuses a state change that lacks its required fields, and a field it d
 
 1. **Evidence or no entry.** A finding carries a verbatim quote and its location. A finding without both is not recorded.
 2. **One root cause at one anchor is one finding.** Two reports are the same finding when they name the same mechanism (the same missing or wrong step, on the same data) at the same anchor. The same mechanism at another anchor is a separate finding of the same class. Several places inside one anchor are one finding with several evidence items. Never match by line number or title.
-3. **A closed finding stays closed.** A finding in state `rejected`, `dismissed` or `duplicate` is not raised again unless there is new evidence or its premise changed. When a review raises it again without either, record a note with `"raised_again": true`; that count tells the next learning step that the check is noisy.
+3. **A closed finding stays closed.** A finding in state `rejected`, `dismissed` or `duplicate` is not raised again unless there is new evidence or its premise changed. When a review raises it again without either, record a note with `"raised_again": true` and change no state; the count shows the next learning step which settled points reviews keep raising.
 4. **Not seen is not fixed.** A finding is `fixed` only when a later run verified the fix. A finding that a run did not look at keeps its state. A finding that a run looked for and did not see becomes `absent`.
 5. **Only a person dismisses.** A reviewer that is a model may reject a finding with refuting evidence, or leave it `open`. It does not dismiss.
 6. **The present state of the code or document outranks the ledger.** When an entry and the current text disagree, report the conflict and record a note on the finding with the current evidence. Do not change its state for that alone.
@@ -85,7 +85,7 @@ When the work under review is already on the base branch (a module at a commit, 
 - `evidence_checked`: what was opened, run or searched, and what it showed.
 - `refuting_evidence`: the quote and location that refute it. For a finding that depends on something existing (a caller, a thread, a requirement), a search that could have found it and did not, with what was searched.
 - `reintroduced_by`: the commit that brought it back, as `<sha> <subject>`, or `unknown`.
-- `evidence` on `regressed`: the quotes and locations as they are now; the old ones may no longer exist.
+- `evidence` on `regressed`: the quotes and locations at the commit of the run that saw it come back; the old ones may no longer exist.
 
 A report that a fixed finding came back, which nobody verified, does not move it to `regressed`. Record a note on it, and leave it `fixed` until a run verifies the report.
 
@@ -132,7 +132,7 @@ Optional:
 | `kind` | `finding` (default) or `miss`. A miss also needs `found_how`. |
 | `found_how` | For a miss: how the defect came to light (a test, an incident, a user report) |
 | `found_on` | For a miss: the date it came to light, when that is not the day it is recorded |
-| `introduced_by` | For a miss: the commit that introduced the defect, when known. Lets the tool tell which earlier runs could have seen it. |
+| `introduced_by` | For a miss: the commit that introduced the defect, when known, as `<sha>` or `<sha> <subject>`. Lets the tool tell which earlier runs could have seen it; the tool says when it cannot find the commit. |
 | `commit` | For a miss: the commit at which its evidence was read |
 | `pre_existing` | `true` when the defect was present at the base of the change under review. Leave it out for a review that has no change, such as a module at one commit or a design document. |
 | `disclosed` | `true` when the author listed it as a known gap before the review |
@@ -163,15 +163,16 @@ Whether findings are tied to persons is a decision for the people who own the pr
 
 When a run ends it records:
 
-- `check_results`: one item per check the review ran: `{"class", "result", "searched"}` with result `found` or `not-found`, or `{"class", "result": "not-run", "reason"}`. Every `mandatory` check whose scope matches the run must have one; the tool refuses to end the run otherwise. For an imported review that does not mention a mandatory check, record `not-run` with the reason "not reported by the review".
-- `not_examined`: one string per path, behavior or section in scope that was not examined, with the reason.
+- `check_results`: one item per check the review ran: `{"class", "result", "searched"}` with result `found` or `not-found`, or `{"class", "result": "not-run", "reason"}`. Every `mandatory` check whose scope matches the run must have one; the tool refuses to end the run otherwise. For an imported review that does not mention a mandatory check: when it reported a finding of that class inside the check's scope, record `found` with `searched` "not stated by the review"; otherwise record `not-run` with the reason "not reported by the review".
+- `not_examined`: one string per path, behavior or section in scope that was not examined, with the reason. An imported finding returned as unsupported is listed here too, as "returned unsupported: <title>; quote not found at <location>", so the run keeps a trace of it.
 - `passes`: the names the review method gives its passes, in the order they ran. A run that records none cannot later say which pass should have caught a miss.
 
 ## Dates
 
 `--date YYYY-MM-DD` records a date other than today; it can stand before or after the command.
-When importing an old review, give its date to the run and to every event the review itself produced: its findings, their verification by the reviewer, its check results.
+When importing an old review, give its date to the run and to every event the review itself produced: its findings, their verification by the reviewer, its check results, and the notes that record what it raised again.
 Use today's date for what happens now: a verification done now, a triage decision, a miss recorded now.
+A verification carried over from the review names the reviewer (`independent: false` when the reviewer raised it) and takes the review's date; one done now names this session and takes today's date.
 For a miss, put the day it came to light in `found_on`.
 
 ## Dismissal reasons
@@ -255,7 +256,7 @@ python3 <dir>/ledger.py show <F-id>          # history and notes
 python3 <dir>/ledger.py block <F-id>...      # findings in the form of a review report
 python3 <dir>/ledger.py report               # findings that still need work
 python3 <dir>/ledger.py counters             # counts per class, and every class key in use
-python3 <dir>/ledger.py stale                # dismissals due for recheck, anchors gone, findings left unverified
+python3 <dir>/ledger.py stale                # dismissals due for recheck, anchors gone, findings still open after two later runs
 python3 <dir>/ledger.py check                # validate the files
 ```
 

@@ -73,12 +73,16 @@ When a class came back (a miss or a regression) while its check was already `act
 Do not reword it and try again: a second wording of the same instruction fails the same way.
 Go to the next section.
 
-The one change to such a check that is not a rewording: when a false-positive shape in the block describes the code where the class came back, that shape let it through. Propose removing or narrowing that shape, with the finding as evidence.
+Two changes to such a check are not a rewording, and may be proposed:
+
+- When a false-positive shape in the block describes the code where the class came back, that shape let it through. Propose removing or narrowing it, with the finding as evidence.
+- When a phrase in "How to look" cannot apply to a kind of run the project has (for example "the changed files" in a review of a module with no change), propose a wording that applies to every kind. This corrects where the check applies, not how hard it looks.
 
 ## Choosing the form: strongest first
 
 A check in `checks.md` is the weakest way to keep a defect class from returning, because it depends on a reviewer running it well every time.
-For each class that has an outcome, try these forms in order and stop at the first one that is feasible:
+For each class that has an outcome, try these forms in order and stop at the first one that is feasible: one change the project can make with the tools it already has.
+When a form needs something the project does not have yet, such as a continuous integration gate, name that as the larger decision it is, and also propose the next form down.
 
 1. **Make it impossible.** A type, a constructor or an interface that cannot express the wrong state. Example: a `DayCount` type that cannot hold a negative number.
 2. **Make a machine catch it.** A test or a lint rule that fails when the class is present. Before relying on it, show that it fails on the original defect: a test that passes on the broken code checks nothing.
