@@ -24,7 +24,6 @@ description: "Strict, evidence-based review of code changes or a software design
 - Exit criteria
 - Severity
 - What may block
-- Readiness mode
 - Follow-up mode
 - Without separate contexts
 - Reference files
@@ -62,7 +61,7 @@ In Code, Design and Follow-up mode, the only write to the repository is the ledg
 | Code | The target is a diff, branch, commit, pull request, file or module | Read `references/code-passes.md` at step 4 |
 | Design | The target is a design document, spec, decision record, RFC, API or module interface, or data model | Read `references/design-passes.md` at step 1 |
 | Follow-up | The user asks for a re-review after fixes to earlier findings | See "Follow-up mode" |
-| Readiness | Work written in this session is about to be committed, pushed or sent to review | See "Readiness mode"; it is not a review |
+| Readiness | Work written in this session is about to be committed, pushed or sent to review | Read `references/readiness.md`; it is not a review |
 
 When the reviewer wrote all of the work, in this session or an earlier one it can see, the only honest mode is Readiness: say so, and recommend a review in a fresh context.
 When it wrote part of the work, review the rest, and check its own part with Readiness steps 1, 2, 4 and 5 only, without edits: changes wait until the report is delivered. Say in the basis which part is which, and put its own part's gaps there.
@@ -124,12 +123,7 @@ Mode-specific perspectives, their questions, and which to run on a small scope a
 
 ### 5. Targeted pass
 
-Now open the brief.
-
-- **Each check**: carry out its "How to look" and write one result line: found, not found (with what was searched), or not run (with the reason). A `mandatory` check must have a result line.
-- **Each finding still open in scope**: is it still present? Do not raise it again; note its state for step 8.
-- **Each closed finding in scope**: does the premise of its rejection or dismissal still hold? When its evidence has moved, say in the report where it is now. Add a note to the ledger only when the base branch moved it; a move made by the change under review is not on the base yet.
-- **Each file with confirmed findings before**: read it in full, even where the change touches one line.
+Now open the brief, read `references/ledger.md`, and carry out its step 5: a result line for every check, the state of every earlier finding in scope, and a full read of every file with confirmed findings before.
 
 ### 6. Sibling sweep
 
@@ -170,21 +164,14 @@ Two reports are the same finding when they name the same mechanism (the same mis
 The anchor is where the mechanism is stated: the code that does it, or the section that decides it. A place that only uses or inherits it (a caller of the faulty function, a section that relies on another section's rule) is not another anchor. Several places inside one anchor are one finding with several evidence lines.
 The same mechanism stated at another anchor is a separate finding of the same class; its root cause names the first one.
 
-- Same as a rejected or dismissed finding: do not raise it, unless there is new evidence or the premise of the decision no longer holds. Then say what is new. Without either, list it under "Earlier findings in scope" as raised again and not reported.
-- Same as a fixed finding: when the candidate is confirmed, it is a regression. Report it under Findings with its existing identifier, marked as a regression, with the evidence as it is now. When it is unresolved, list it under Unresolved, and add a note to the fixed finding at step 9.
-- Same as an open finding: report it once, under its existing identifier. At step 9, move it to `confirmed` or `rejected` with this review's verification; an unresolved candidate leaves it open with a note.
+How each kind of match is reported, and what step 9 records for it, is in `references/ledger.md`.
 
 ### 9. Record
 
 Write the run, the findings and the state changes with the ledger's tool, as its `README.md` describes, in the place it names for the base branch.
 Leave the changes uncommitted and tell the user where they are; committing the ledger is the user's decision.
 
-- Give each finding every field the report needs (trigger, what did not prevent it, the searches, what a fix must do), so that the report's finding blocks can be printed from the ledger.
-- Before naming a class, list the keys already in use and reuse one whose root cause pattern fits.
-- Record rejected candidates that match no finding too: they are what stops the next review from raising them again. Record unresolved candidates that match no finding as open, with what would settle them.
-- Record a closed finding this review raised again as the README describes, so the ledger counts it.
-- Record the names of the passes as `references/code-passes.md` or `references/design-passes.md` gives them.
-- Do not dismiss anything; a dismissal is a person's decision. Do not write or change checks; learning from the ledger is a separate task the user starts.
+What to record for each finding, rejected and unresolved candidates included, is in `references/ledger.md`.
 
 ### 10. Report
 
@@ -233,26 +220,6 @@ A finding that fails one is still reported, in the section the question names, a
 
 In design mode, questions 1 and 2 apply only to a revision of a design reviewed before; there they ask whether the revision causes the finding.
 
-## Readiness mode
-
-Use it before work from this session is committed, pushed or sent to review.
-Skip it when the change touches no code, configuration or tests, or when the user says to commit without running anything; say which steps were skipped.
-It produces the entry evidence that step 1 of a real review asks for.
-Here the author checks its own work, so it may edit: step 3 removes what the task did not need. Inside a review of partly own work it does not edit (see Modes).
-It is not a review, because the author cannot review their own work independently.
-
-A review by other people costs their time, and its findings can be recorded against the author and have consequences for them.
-The review must therefore never be the first place a defect in this work can show.
-
-1. Run the project commands on the final state, after the last edit. Keep the output.
-2. Exercise the changed behavior itself, not only its tests: call it, run it, or walk the changed path with a real input and a failing input.
-3. Read the full diff. Remove what the task did not need.
-4. For each new test, show that it fails when the behavior it covers is broken.
-5. Write the known gaps: what was not run, what could not be checked, what is assumed. These go into the commit or review description. A gap the author states is a different thing from a gap the reviewer has to find.
-6. Report: each project command with its result, what was exercised and how, and the gaps. If a command fails, the work is not ready; say so in the first line, after the state of any suspicion the user named. Do not commit, push or send it. When the failure is in this session's change, fix it and rerun from step 1, at most twice; otherwise, or after that, report the failure and ask. When the same tests or rules fail at the base with the same messages, run in a separate worktree, report the failure as pre-existing; it does not block.
-
-Do not describe the work as verified beyond what steps 1 to 4 showed.
-
 ## Follow-up mode
 
 A fix is a claim until it is verified.
@@ -279,5 +246,7 @@ State in the report's basis that the passes and the refutation ran in one contex
 
 - `references/code-passes.md`: perspectives for step 4 in code mode, which to run on a small scope, their names for the ledger, and the evidence a code finding needs. Read at step 4 in code mode.
 - `references/design-passes.md`: entry conditions for a design, perspectives for step 4, the evidence a design finding needs, the end states and outputs only a design review has. Read at step 1 in design mode.
+- `references/ledger.md`: steps 5, 8 and 9 in detail: the targeted pass, how each match with the ledger is reported, and what is recorded. Read at step 5 when step 3 found a ledger.
+- `references/readiness.md`: Readiness mode. Read when the mode table sends work there.
 - `references/report-template.md`: the report structure, the finding blocks for code and design, and the wording rules. Read at step 10.
 - `references/sources.md`: where each rule comes from, and which sources were read in full. Read when the user asks why a rule exists.
