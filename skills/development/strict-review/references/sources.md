@@ -33,7 +33,11 @@ This skill states no number taken from a source.
 | A model rates work as more correct when it is presented as its own | Research on self-attribution in model judgment, 2026; Anthropic engineering notes on evaluator agents (Read) | Summary |
 | Repeated "look again" loops raise recall and lower the share of useful findings | Review benchmark results, 2026 | Summary |
 
-Two rules are this skill's own design. They follow from the research above and are not tested by any source:
+These rules are this skill's own design. They follow from the research above and are not tested by any source:
 
 - The brief is built before the independent passes and first used after them.
 - Work written by the reviewer gets a readiness check and not a review.
+- One finding is one mechanism at one anchor; the same mechanism at another anchor is a separate finding of the same class.
+- The size limits for a small scope (about 200 changed lines, about five pages) and the number of passes run under them.
+- The design end states "question for the author" and "gap", and the rule that a candidate turning on both a missing fact and a missing decision is a question.
+- The record is written on the base branch, never into the work under review.

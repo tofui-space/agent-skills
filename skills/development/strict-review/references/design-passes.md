@@ -7,8 +7,9 @@
 - Choosing the passes
 - The perspectives
 - Evidence a design finding needs
-- Questions are not findings
+- End states of a design candidate
 - Outputs only a design review has
+- The existing system
 - Sibling sweep and refutation in a design
 - Example of one candidate
 
@@ -16,11 +17,12 @@
 
 A design document, a spec, a decision record, an RFC, an interface or API definition, a data model, or an architecture description.
 The review is about whether the design will meet its goals, not about the quality of the prose.
+There is no change and no base: "pre-existing" findings and the step 1 test comparison do not apply.
 
 ## Entry conditions for a design
 
 A design can be reviewed only against something.
-Before the passes, find in the document, or ask for:
+At step 1, read only the sections that state these, and find in the document, or ask for:
 
 - **Goals and non-goals**: what it must achieve and what it leaves out on purpose.
 - **Constraints**: what it may not change, and the limits it must stay within.
@@ -29,14 +31,25 @@ Before the passes, find in the document, or ask for:
 
 When goals or the main uses cannot be established, stop and report "not reviewable yet", naming what is missing.
 A review of a design without stated goals judges it against the reviewer's taste.
+When only constraints or the decision are missing, say so in the basis and continue.
 
-Record the document's version or commit and its date as the reference point.
+These conditions are the entry evidence of a design review.
+For the record: `present` when all four are stated, `absent` when some are missing, `failed` when the review stopped as not reviewable.
+
+Record as the reference point the document's version and date, the commit it was read at, and the commit of the existing system it is compared with.
+
+Write the Failure pass's list now, before step 2 reads the document in full (see Failure below).
 
 ## Choosing the passes
 
-Always run Scenario walk, Failure, and Consistency.
-Add the others when the design has the thing they examine: an interface for Consumer, something that is deployed for Operator, stored or outside data for Trust and data.
-Run Change and Alternatives for any decision that is expensive to reverse.
+Always run Scenario walk, Failure and Consistency.
+Add the others when the design has the thing they examine: an interface for Consumer, something that is deployed or run for Operator, stored data or data from outside for Trust and data.
+Run Change and Alternatives when a decision is expensive to reverse (it creates stored data, a public interface, or something other teams build on), or when the document has its own section on alternatives.
+
+**Small document.** When the document is under about five pages, run the three passes above and at most two others: those where the design is most likely to be wrong.
+List the rest as not run, with the reason "small scope".
+
+**Names for the record.** `scenario-walk`, `failure`, `consumer`, `operator`, `change`, `alternatives`, `consistency`, `trust-and-data`, then `sweep` and `refute`.
 
 ## The perspectives
 
@@ -49,7 +62,8 @@ A design that reads well as a description often has no answer for the third step
 ### Failure
 
 Assume the design was built, a year passed, and it failed.
-Before rereading the document, write the most likely reasons, one list per area: load and growth of data, partial failure of a dependency, migration from what exists today, daily operation, misuse.
+Write the most likely reasons before reading the document in full, one list per area: load and growth of data, partial failure of a dependency, migration from what exists today, daily operation, misuse.
+With separate contexts, give this pass only the purpose statement, the goals and the main uses for that step. In one context, write the list right after step 1.
 Then look for each reason in the document.
 A reason the document does not address is a candidate.
 
@@ -58,7 +72,6 @@ A reason the document does not address is a candidate.
 Add when the design defines an interface.
 
 Write the code or the request a consumer would write for the main uses, from the interface exactly as specified.
-Count the concepts and steps the consumer needs.
 Note every place where the consumer must know something the interface does not state.
 
 ### Operator
@@ -98,45 +111,70 @@ Add when the design stores data or accepts it from outside.
 
 ## Evidence a design finding needs
 
-1. **Quote and location**: the verbatim passage with `path § heading`. For something missing: which sections were searched, and for what.
+1. **Quote and location**: the verbatim passage with `path § heading`. For something missing: the sections searched and the terms searched for. That recorded search is the positive evidence that the part is missing.
 2. **Condition**: the scenario or situation in which the design fails.
-3. **What it breaks**: the goal, requirement or constraint, quoted from the document or stated by the user.
+3. **Breaks**: the goal, requirement or constraint, quoted from the document or stated by the user, with its location.
 4. **Consequence**: what happens if it is built as written.
 
-A candidate that cannot name what it breaks is not a finding.
+A candidate that cannot name what it breaks is not a finding; see the end states below.
 
-## Questions are not findings
+One finding is one mechanism at one anchor (`path § heading`).
+The same mechanism in two sections is two findings of the same class; two mechanisms in one section are two findings.
 
-When a candidate rests on a requirement that is stated nowhere, it is a question for the author.
-List it under "Questions for the author" with why the answer matters.
+## End states of a design candidate
+
+Besides confirmed, rejected and unresolved, a design candidate can end in two more states:
+
+| State | When | Goes to |
+|---|---|---|
+| Confirmed | It breaks a stated goal, requirement or constraint, with the evidence above | Findings |
+| Rejected | Another section, a linked document or the existing system answers it | Raised and refuted |
+| Unresolved | It turns on a fact nobody could establish here, such as how an outside system behaves | Unresolved, with what would settle it |
+| Question for the author | It turns on a requirement nobody stated: the answer is a decision, not a fact | Questions for the author, with why the answer matters |
+| Gap | A part the passes ask for is missing (rollback, a way to know it is broken, the "leave it as it is" alternative, how data is removed) and no stated goal requires it | Gaps, with the sections searched and what the gap leaves open |
+
+When a candidate turns on both a missing fact and a missing decision, it is a question; name the fact in it.
 Do not present a guess about an unstated requirement as a defect.
 
 ## Outputs only a design review has
 
 Besides findings, report:
 
-- **Non-risks**: decisions that were examined and found sound, one line each with the reason. They tell the next reviewer what need not be examined again.
-- **Sensitivity points**: decisions that depend on one assumption.
-- **Questions for the author**.
+- **Questions for the author** and **Gaps**, as above.
+- **Sensitivity points**: decisions that depend on one assumption, with the assumption.
+- **Non-risks**: decisions a pass examined and found sound. Each needs the same kind of evidence as a finding: the decision quoted and located, and what was checked against it. List only decisions a pass actually examined; an empty list is a valid result.
 
-Anchors for the record take the form `docs/design/loans.md § Renewal limits`.
+## The existing system
+
+The code or documents a design describes are read as evidence, not under review.
+List them in the basis as read as evidence.
+
+- A defect in them that the design depends on belongs in the finding about the design, usually as a wrong picture of the existing system.
+- Any other defect seen in them goes under "Outside the scope", with how far it was checked: run, read, or only seen.
 
 ## Sibling sweep and refutation in a design
 
-- **Sweep**: a gap found in one interface, flow or section is looked for in the others of the same kind.
+- **Sweep**: a gap found in one interface, flow or section is looked for in the others of the same kind. When the design has only one of that kind, say so.
 - **Refute**: search the rest of the document, the documents it links, and the existing system for the answer. Many candidates are answered two sections later, or by something that already exists.
 
 ## Example of one candidate
 
+This shows the full form, written once for a candidate that survives step 7. During a pass, a note of the quote, its location and one line is enough.
+
 ```text
-Candidate from the Scenario walk
-Root cause:  The design sets a renewal limit and does not say which part enforces it.
-Quote:       "A loan can be renewed at most three times."
-             (docs/design/loans.md § Renewal limits)
-Absent:      Searched § Renewal flow, § API and § Data model for where the
-             count is stored or compared; found neither.
-Condition:   A fourth renewal request arrives through the API.
-Breaks:      Goal 2: "No loan stays out longer than twelve weeks."
-Consequence: Built as written, each part can assume another one enforces the limit.
-Class:       limit-without-owner
+Candidate from the Trust and data pass
+Root cause:  Account deletion removes the user row and names no step for the
+             other stores that hold the same personal data.
+Quote:       "Deleting an account removes the row from the users table."
+             (docs/design/accounts.md § Deletion)
+Searched:    § Deletion, § Data model and § Backups, for "backup", "export",
+             "analytics" and "retention"; § Data model lists the analytics
+             copy and the nightly export as stores of user data, and no
+             section removes data from either.
+Condition:   A user deletes their account.
+Breaks:      "Personal data of a deleted account is gone within 30 days."
+             (docs/design/accounts.md § Goals)
+Consequence: Built as written, the user's data stays in the analytics copy
+             and in every export taken before the deletion, with no end date.
+Class:       data-copy-not-covered
 ```

@@ -20,26 +20,28 @@ Leave out a section that has no content, except "Not examined": write "Nothing i
 ```markdown
 # Review: <target>
 
-**Verdict:** <one sentence: what blocks, or that no confirmed finding blocks>
+**Verdict:** <one sentence: the blocking findings by identifier, or that no confirmed finding blocks>
 
 ## Basis
 
 - Mode: <code | design | follow-up>
-- Scope: <paths in scope>; left out on purpose: <paths>
-- Reference point: <commit of the work and of its base, or document version and date>
-- Reviewer: <did not write the work | wrote part of it>; passes ran in <separate contexts | one context>
-- Entry evidence: <checks the author supplied, or checks run at entry, with results>
-- Record: <ledger at <path>, read from <branch> | no ledger: this review started without history>
+- Scope: <paths in scope>; left out on purpose: <paths>; read as evidence: <paths>
+- Reference point: <commit of the work and of its base | document version and date, the commit it was read at, and the commit of the existing system compared>
+- Reviewer: <did not write the work | wrote part of it>
+- Contexts: <separate: passes and refutation ran without each other's results | one: neither the passes nor the refutation were independent, and the passes saw the author's description>
+- Entry evidence: <code: present | absent | failed, the checks run at entry with results, and the tests the change removes, skips or weakens | design: which entry conditions are stated and which are missing>
+- Claims checked: <each claim of the author, and whether it held, with the finding that shows it did not>
+- Record: <ledger at <path>, read and written in <place> and not committed | no ledger: this review started without history and leaves none>
 - Passes: <those that ran>; not run: <those left out, with the reason>
 - Run: <what was executed, or "nothing was executed; findings rest on reading">
 
 ## Findings
 
-<one block per confirmed finding, highest severity first>
+<one block per confirmed finding, highest severity first; a regression keeps its identifier and is marked>
 
 ## Pre-existing findings
 
-<confirmed findings that were present before the change>
+<code review of a change only: confirmed findings present at the base of the change>
 
 ## Unresolved
 
@@ -47,15 +49,15 @@ Leave out a section that has no content, except "Not examined": write "Nothing i
 
 ## Raised and refuted
 
-<one line each: the candidate and the evidence that refuted it>
+<one line each: the candidate and the evidence that refuted it, quoted and located, or the search that found nothing>
 
 ## Checks from the record
 
-<one line per check: class, found | not found | not run, and what was searched>
+<one line per check: class, found | not found | not run, and what was searched or why it was not run>
 
 ## Earlier findings in scope
 
-<one line per finding whose state this review bears on: verified as fixed, came back, still present>
+<one line per finding whose state this review bears on: verified as fixed, came back, still present, raised again and not reported, evidence moved>
 
 ## Not examined
 
@@ -63,7 +65,7 @@ Leave out a section that has no content, except "Not examined": write "Nothing i
 
 ## Outside the scope
 
-<siblings of a finding seen outside the scope; not investigated>
+<siblings or defects seen outside the scope, with how far each was checked: run, read, or only seen>
 ```
 
 Design mode adds, after "Unresolved":
@@ -73,40 +75,70 @@ Design mode adds, after "Unresolved":
 
 <each question, and why its answer matters>
 
+## Gaps
+
+<each part the passes ask for that the document does not have and no stated goal requires: the sections searched, and what the gap leaves open>
+
 ## Sensitivity points
 
 <decisions that depend on one assumption, with the assumption>
 
 ## Non-risks
 
-<decisions examined and found sound, one line each with the reason>
+<decisions a pass examined and found sound: the decision quoted and located, and what was checked>
 ```
 
+**What blocks.** Confirmed high findings block.
+A medium blocks only when the user or the project's rules say that mediums block; otherwise the verdict names it without calling it blocking.
+With several blocking findings, name them by identifier in the verdict and leave the descriptions to their blocks.
+
 ## One finding
+
+Code:
 
 ```markdown
 ### <identifier> · <severity> · <title>
 
 - **Root cause:** <one sentence naming the mechanism>
-- **Evidence:** `<verbatim quote>` (<path:line, or path § heading>)
-- **Trigger:** <the input, state, sequence or scenario that reaches it>
+- **Evidence:** `<verbatim quote>` (<path:line>)
+- **Trigger:** <the input, state or sequence that reaches it, and through which caller>
 - **Consequence:** <what goes wrong, for whom>
+- **Not prevented by:** <the guard, type or test looked for, and what was found>
 - **Verified:** <how it was confirmed, and by a separate context or the same one>
+- **Siblings searched:** <each search of step 6, with what it found>
 - **A fix must:** <the condition that has to hold afterwards>
-- **Class:** <defect class key>
+- **Class:** <defect class key; only when a ledger exists>
 ```
 
-Use the ledger's identifier when the finding is recorded, for example `F-0012`.
-Without a ledger, number the findings `N1`, `N2` in report order.
+Design:
+
+```markdown
+### <identifier> · <severity> · <title>
+
+- **Root cause:** <one sentence naming the mechanism>
+- **Evidence:** `<verbatim quote>` (<path § heading>), or for something missing: the sections and terms searched
+- **Condition:** <the scenario in which the design fails>
+- **Breaks:** `<goal, requirement or constraint>` (<path § heading>)
+- **Consequence:** <what happens if it is built as written>
+- **Verified:** <how it was confirmed, and by a separate context or the same one>
+- **Siblings searched:** <the other sections of the same kind that were checked, or that there are none>
+- **A fix must:** <the condition that has to hold afterwards>
+- **Class:** <defect class key; only when a ledger exists>
+```
+
+Use the ledger's identifier when the finding is recorded, for example `F-0012`; the ledger's tool can print these blocks from the record.
+A regression keeps the identifier of the fixed finding, and its title ends with "(regression of a fixed finding)".
+Without a ledger, number the findings `N1`, `N2` in report order, and leave out the Class line.
 
 "A fix must" states the condition to restore, in one line.
 It is not a patch and not a design for one.
 
 ## Wording rules
 
-- One finding per root cause. Several places with the same cause are one finding with several evidence lines.
+- One finding per mechanism at one anchor (`path#symbol`, or `path § heading`). Several places inside one anchor are one finding with several evidence lines. The same mechanism at another anchor is its own finding; its root cause names the first one.
 - Quotes are verbatim and short: the lines that show the defect, not the whole function.
 - State an inference as an inference, in the sentence that makes it. Do not state as fact what was not opened and read.
+- A confirmed finding may point at an unresolved item for the part of its consequence that depends on it; say so in the consequence.
 - No praise section and no summary of what the change does well. The basis and the non-risks carry what is sound.
 - No remarks about the author. The subject of every sentence is the code or the document.
 - No hedging words in place of a verification state. A candidate that is not confirmed goes under "Unresolved".
