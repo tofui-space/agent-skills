@@ -46,8 +46,8 @@ yes — it stops the question being asked again.
 | [gate-map](#gate-map) | development | ✓ | ✓ | ✓ | ✓ | · | land |
 | [framework-design](#framework-design) | development | ✓ | ✓ | ✓ | ✓ | · | decide on evals; land |
 | [optimize-context](#optimize-context) | general | ✓ | ✓ | ✓ | ✓ | · | land |
-| [strict-review](#strict-review) | development | ✓ | ✓ | · | · | · | apply the three trial friction logs; then seal, review |
-| [findings-ledger](#findings-ledger) | development | ✓ | ✓ | · | · | · | fix `ledger.py` from the trial; then seal, review |
+| [strict-review](#strict-review) | development | ✓ | ✓ | · | ✓ | · | ask about `skill-final-review`; confirm the drafting choices |
+| [findings-ledger](#findings-ledger) | development | ✓ | ✓ | · | ✓ | · | ask about `skill-final-review`; confirm the drafting choices |
 
 The `?` marks were inferred from the filesystem on 2026-09-13, not from records. Treat them as "no
 evidence either way" and check rather than assume.
@@ -678,9 +678,9 @@ Not run: Arm64, macOS, a release build, evals, description optimization; no seco
 
 ### strict-review
 
-`development` · drafted 2026-12-08 · body 2236w · description 148w (834 characters) · has `references/` (4 files)
+`development` · drafted 2026-12-08 · body 3423w · description 148w (834 characters) · has `references/` (4 files)
 
-A review method for code changes and software designs, with four modes: Code, Design, Follow-up, Readiness. Ten steps: entry, understand, build the brief from the project's review record and set it aside, independent passes, targeted pass from the record, sibling sweep, refute, reconcile with the record, report, record.
+A review method for code changes and software designs, with four modes: Code, Design, Follow-up, Readiness. Ten steps: entry, understand, build the brief from the project's review record and set it aside, independent passes, targeted pass from the record, sibling sweep, refute, reconcile with the record, record, report.
 
 Handoff with the next steps: `docs/handoffs/2026-12-08-strict-review-skills-1.md`. Research: `research/review-methods.md`.
 
@@ -692,18 +692,23 @@ Handoff with the next steps: `docs/handoffs/2026-12-08-strict-review-skills-1.md
 - **Standalone: the skill never names `findings-ledger`.** It looks for `**/review-ledger/findings.jsonl` and follows the README beside it.
 - **Software design only.** UI design review is not covered.
 - **Readiness mode is the answer to review used as trial and error.** No pre-commit or pre-push check was added to `fail-early`.
+- **The record is read and written in a checkout of the base branch, never in the work under review.** The user commits it.
+- **Small scope caps the passes:** under about 200 changed lines or five pages, the three always-run passes plus at most two others.
+- **Design mode has two extra end states, "question for the author" and "gap".**
 
-**Trials (2026-12-08), one run per mode, no baseline without the skill:** the code trial reported all seeded defects and the design trial 5 of 7. One finding in each trial does not count, because the worked example in `references/code-passes.md` and `references/design-passes.md` describes the same defect as the fixture. Reports and friction logs (28 and 32 items): `docs/handoffs/2026-12-08-strict-review-skills-1-trials/`. No friction item is applied yet.
+**Trials (2026-12-08), one run per mode, no baseline without the skill:** the code trial reported all seeded defects and the design trial 5 of 7. One finding in each trial does not count, because the worked example in `references/code-passes.md` and `references/design-passes.md` described the same defect as the fixture. Reports and friction logs (28 and 32 items): `docs/handoffs/2026-12-08-strict-review-skills-1-trials/`. All applied; both worked examples replaced.
 
-**Size (2026-12-08):** `quick_validate` valid; privacy scan clean with no denylist loaded. No seal report given yet.
+**Trials 2 (2026-12-08), on fixtures no example describes, one context each:** code found all 5 seeded defects plus the removed and weakened tests, left the decoy closed after rechecking its premise, and wrote the record in a base-branch worktree. Design found all 5 seeded defects, both seeded gaps and the ambiguity, with no false positive. Friction (15 and 16 items) applied except design item 16 (fewer passes on a small document), declined. Reports: `code-trial-2.md`, `design-trial-2.md` in the same folder. Neither trial had separate contexts, so the independent-pass design is still untested.
 
-**Left:** apply the friction logs (handoff, next steps 4 and 5); replace both worked examples; run the trials again on fixtures the examples do not describe; seal; ask the author about `skill-final-review`; land.
+**Size (2026-12-08):** `quick_validate` valid; privacy scan clean with no denylist loaded. Seal report given.
+
+**Left:** ask the author about `skill-final-review`; confirm the drafting choices above; a trial with separate contexts; land.
 
 ---
 
 ### findings-ledger
 
-`development` · drafted 2026-12-08 · body 1806w · description 148w (834 characters) · has `references/` (2 files), `scripts/ledger.py` (830 lines), `assets/README.md`
+`development` · drafted 2026-12-08 · body 2832w · description 148w (834 characters) · has `references/` (2 files), `scripts/ledger.py` (1251 lines), `assets/README.md`
 
 Sets up and maintains a project's review record in `review-ledger/`: `findings.jsonl` and `runs.jsonl` as append-only event logs, `checks.md` with one block per defect class, and the tool `ledger.py`. Tasks: set up, record, triage, follow-up, miss, learn. The learn task turns confirmed and missed findings into checks that later reviews must run.
 
@@ -713,9 +718,14 @@ Sets up and maintains a project's review record in `review-ledger/`: `findings.j
 - **A finding has no author field.**
 - **A miss in a place an earlier run covered sets the class's check to `mandatory`.** This rule has no source; `references/sources.md` says so.
 - **Only a person dismisses a finding; a model proposes a check and the author or an outcome promotes it.**
+- **One finding is one mechanism at one anchor, where the mechanism is stated.** The same mechanism stated at another anchor is a separate finding of the same class.
+- **A miss counts against a run only when the run could have seen it:** the place was in scope, existed at the run's commit, and the run came after `introduced_by`.
+- **The record belongs to the base branch** and is read and written in a worktree of it.
 
-**Trial (2026-12-08), one run:** record, miss and learn worked end to end on a fixture. 28 friction items, several of them defects in `ledger.py`: a regression is not counted by `counters` or `learn`; a review that raises a closed finding again leaves no trace; a miss replaces the old `Status note`; `not-run` is refused without `searched`; `--date` works only before the subcommand. Report: `docs/handoffs/2026-12-08-strict-review-skills-1-trials/ledger-trial.md`. No friction item is applied yet.
+**Trial (2026-12-08), one run:** record, miss and learn worked end to end on a fixture. 28 friction items, several of them defects in `ledger.py`: a regression is not counted by `counters` or `learn`; a review that raises a closed finding again leaves no trace; a miss replaces the old `Status note`; `not-run` is refused without `searched`; `--date` works only before the subcommand. Report: `docs/handoffs/2026-12-08-strict-review-skills-1-trials/ledger-trial.md`. All applied; `ledger.py` rewritten; the example check block replaced.
 
-**Size (2026-12-08):** `quick_validate` valid; privacy scan clean with no denylist loaded. `ledger.py` has no test suite in this repository; it was tested by hand in a scratch directory.
+**Trial 2 (2026-12-08), new fixture:** every expected decision was right (import with a regression, a raised-again closed finding and an unsupported item; a miss outside the check's Scope; learn). Its 18 friction items and 5 tool bugs are fixed, except items 13 and 14, kept with reasons. The code trial's ledger side added two fixes (a regression carries the run's fields; the Verified line). Report: `ledger-trial-2.md` in the same folder.
 
-**Left:** fix the tool and the text (handoff, next steps 2 and 3); replace the example check block in `assets/README.md`; seal; ask the author about `skill-final-review`; land.
+**Size (2026-12-08):** `quick_validate` valid; privacy scan clean with no denylist loaded. Seal report given. `ledger.py` has no test suite in this repository; it was tested by hand on clean clones of the fixtures.
+
+**Left:** ask the author about `skill-final-review`; confirm the drafting choices above; decide whether `ledger.py` gets a test suite; land.
