@@ -678,7 +678,7 @@ Not run: Arm64, macOS, a release build, evals, description optimization; no seco
 
 ### strict-review
 
-`development` · drafted 2026-12-08 · body 3637w · description 140w (793 characters) · has `references/` (4 files)
+`development` · drafted 2026-12-08 · body 3965w · description 140w (793 characters) · has `references/` (4 files)
 
 A review method for code changes and software designs, with four modes: Code, Design, Follow-up, Readiness. Ten steps: entry, understand, build the brief from the project's review record and set it aside, independent passes, targeted pass from the record, sibling sweep, refute, reconcile with the record, record, report.
 
@@ -702,6 +702,8 @@ Handoff with the next steps: `docs/handoffs/2026-12-08-strict-review-skills-1.md
 
 **Final review (2026-12-08):** `skill-final-review` in a fresh agent: 13 blocking, 9 non-blocking. The author chose to apply all of them; applied. Report: `final-review-strict-review.md` in the trials folder. The main changes: precedence against other skills and against a request to fix; partial authorship is reviewed, not only Readiness; Readiness has a boundary and a rule for a failing check; a suspicion the user names is checked at the end of step 2 and opens the verdict; ask before checks that write outside the working tree; a check that already fails at the base does not block; the small-document limit is about 2,500 words; the anchor rule is stated once, at step 8; the guard table is removed; "ledger" names the store throughout; anti-triggers for UI design, requirements interviews and skill files.
 
+**Re-check (2026-12-08):** fronts 1 and 2 on the changes since the final review, in a fresh agent: 19 blocking across both skills, nearly all introduced by those fixes. All applied. For this skill: a suspicion is checked in every mode and its state after step 7 opens every report; partial authorship gets Readiness without edits; step 8 matches rejected candidates too and records a matched candidate on the existing finding; "project commands" names the project's tests, lint and build, and "check" means a ledger check only; asking depends on what a command's configuration names; a failure at the base means the same tests and messages, in a worktree; Readiness reruns at most twice. Report: `final-review-recheck.md`. No further review round was run.
+
 **Size (2026-12-08):** `quick_validate` valid; privacy scan clean with no denylist loaded. Seal report given before the final review.
 
 **Left:** confirm the drafting choices above; a trial with separate contexts; land.
@@ -710,7 +712,7 @@ Handoff with the next steps: `docs/handoffs/2026-12-08-strict-review-skills-1.md
 
 ### findings-ledger
 
-`development` · drafted 2026-12-08 · body 3077w · description 148w (834 characters) · has `references/` (2 files), `scripts/ledger.py` (1282 lines), `assets/README.md`
+`development` · drafted 2026-12-08 · body 3196w · description 148w (834 characters) · has `references/` (2 files), `scripts/ledger.py` (1329 lines), `assets/README.md`
 
 Sets up and maintains a project's review record in `review-ledger/`: `findings.jsonl` and `runs.jsonl` as append-only event logs, `checks.md` with one block per defect class, and the tool `ledger.py`. Tasks: set up, record, triage, follow-up, miss, learn. The learn task turns confirmed and missed findings into checks that later reviews must run.
 
@@ -731,5 +733,7 @@ Sets up and maintains a project's review record in `review-ledger/`: `findings.j
 **Size (2026-12-08):** `quick_validate` valid; privacy scan clean with no denylist loaded. Seal report given. `ledger.py` has no test suite in this repository; it was tested by hand on clean clones of the fixtures.
 
 **Final review (2026-12-08):** `skill-final-review` in a fresh agent: 11 blocking, 12 non-blocking. The author chose to apply all except NB9 (keep the two guardrails) and NB6 (covered by NB5); applied. Report: `final-review-findings-ledger.md` in the trials folder. The main changes: Follow-up runs only when no review method is running; the directory is always named `review-ledger/`; every reproduction runs in a worktree or scratch copy; a miss that makes a rejected, retired or mechanized check mandatory asks the user; `independent` defined once; `stale` runs after every write; Record confirms matched open findings and moves unseen ones to `absent`; the concurrent-identifier claim corrected and `check` reports duplicates; `regressed` may move to `absent`; a string `then` is refused; `brief` reads a `Store:` line in `checks.md`, and carried classes are written `active` on the user's yes.
+
+**Re-check (2026-12-08):** see strict-review. For this skill: the ask-first rule covers shared state, not worktrees; Follow-up runs only when the user asks to verify a fix and not for a re-review; `absent` only when a reproduction ran and did not show the defect; a verification moves an open finding (README rule 4); duplicate identifiers stop every command; a follow-up run with no passes does not count as covering a miss; a store block is copied on a miss and is not hidden by a project candidate; `learn` does not re-propose `mandatory` after the user changed the status.
 
 **Left:** confirm the drafting choices above; decide whether `ledger.py` gets a test suite; land.
