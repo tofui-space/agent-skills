@@ -1,7 +1,7 @@
 # Review ledger
 
 This directory is the project's ledger of review findings.
-Every review of this project reads it before it starts and writes to it when it ends.
+Every review of this project runs its brief before it starts, opens the brief only after its own passes, and writes to the ledger when it ends.
 The ledger has two purposes: a finding is settled once and not argued again, and each review tells the next one where to look.
 
 ## Contents
@@ -44,11 +44,12 @@ The tool refuses a state change that lacks its required fields, and a field it d
 1. **Evidence or no entry.** A finding carries a verbatim quote and its location. A finding without both is not recorded.
 2. **One root cause at one anchor is one finding.** Two reports are the same finding when they name the same mechanism (the same missing or wrong step, on the same data) at the same anchor. The same mechanism at another anchor is a separate finding of the same class. The anchor is where the mechanism is stated (the code that does it, the section that decides it); a place that only relies on it is not another anchor and goes in `searches`. Several places inside one anchor are one finding with several evidence items. Never match by line number or title.
 3. **A closed finding stays closed.** A finding in state `rejected`, `dismissed` or `duplicate` is not raised again unless there is new evidence or its premise changed. When a review raises it again without either, record a note with `"raised_again": true` and change no state; the count shows the next learning step which settled points reviews keep raising.
-4. **Not seen is not fixed.** A finding is `fixed` only when a later run verified the fix. A finding that a run did not look at keeps its state. A finding that a run looked for and did not see becomes `absent`.
-5. **Only a person dismisses.** A reviewer that is a model may reject a finding with refuting evidence, or leave it `open`. It does not dismiss.
-6. **The present state of the code or document outranks the ledger.** When an entry and the current text disagree, report the conflict and record a note on the finding with the current evidence. Do not change its state for that alone.
-7. **The ledger belongs to the base branch**, not to the change under review. See the next section.
-8. **The reviewer does not fix.** Fixing belongs to a separate task; the ledger then records the fix and the run that verified it.
+4. **A verification moves the state.** When a review verifies a finding that is `open` in the ledger, it moves it to `confirmed` or `rejected` with that verification; it does not raise it again.
+5. **Not seen is not fixed.** A finding is `fixed` only when a later run verified the fix. A finding that a run did not look at keeps its state. A finding that a run looked for and did not see becomes `absent`.
+6. **Only a person dismisses.** A reviewer that is a model may reject a finding with refuting evidence, or leave it `open`. It does not dismiss.
+7. **The present state of the code or document outranks the ledger.** When an entry and the current text disagree, report the conflict and record a note on the finding with the current evidence. Do not change its state for that alone.
+8. **The ledger belongs to the base branch**, not to the change under review. See the next section.
+9. **The reviewer does not fix.** Fixing belongs to a separate task; the ledger then records the fix and the run that verified it.
 
 ## Where the ledger is read and written
 
@@ -62,7 +63,7 @@ python3 <scratch-dir>/ledger-base/<ledger-dir>/ledger.py brief --paths <path>...
 
 Run every later command of that review with the `ledger.py` in that worktree.
 Leave the changes there uncommitted, and tell the user the path: committing them to the base branch is the user's decision.
-Identifiers are counted from the ledger in that worktree. Until one review's entries are committed to the base branch, a second review's worktree neither sees them nor gets distinct identifiers. `ledger.py check` reports an identifier used twice; renumbering the later one is the one hand edit of these files, and it needs the user's yes.
+Identifiers are counted from the ledger in that worktree. Until one review's entries are committed to the base branch, a second review's worktree neither sees them nor gets distinct identifiers. When both are committed, every command stops on an identifier used twice, and `ledger.py check` lists them. With the user's yes, renumber the later one (its line comes later in the file) by hand, with the events that name it: the one hand edit of these files. Give `run` on every state change and note made during a review, so that those events can be told apart.
 When the change under review itself edits the ledger directory, say so in the review.
 
 When the work under review is already on the base branch (a module at a commit, a design document), read and write the ledger in place.
@@ -168,7 +169,7 @@ Whether findings are tied to persons is a decision for the people who own the pr
 | `--scope` | The paths in scope. `--out-of-scope` lists paths left out on purpose. |
 | `--independent` | `yes` when the reviewer wrote none of the work, `no` when it wrote some, `unknown` when an imported review does not say |
 | `--contexts` | `separate` when the passes and the refutation ran in contexts that did not see each other's results, `one` when they did not, `unknown` when not stated |
-| `--entry-evidence` | Code: `present` when the author supplied the output of the project's own test, lint and build commands; `absent` when the author supplied none (a statement such as "fully tested" is not output); `failed` when one of them fails, in the supplied output or when the reviewer ran it. Design: `present` when goals, constraints, the decision asked for and the main uses are stated; `absent` when some are missing; `failed` when goals or main uses are missing and the design was not reviewable. `unknown` when an imported review does not say. |
+| `--entry-evidence` | Code: `present` when the author supplied the output of every project command (the tests, lint and build the project names); `absent` when the author supplied none or only some (say which in the review; a statement such as "fully tested" is not output); `failed` when one of them fails, in the supplied output or when the reviewer ran it. Design: `present` when goals, constraints, the decision asked for and the main uses are stated; `absent` when some are missing; `failed` when goals or main uses are missing and the design was not reviewable. `unknown` when an imported review does not say. |
 
 When a run ends it records:
 
@@ -218,7 +219,7 @@ Revisit when: the reports module moves to the query builder
 `How to look` is a concrete action a reviewer can carry out and report on.
 `Scope` is a list of paths or globs separated by semicolons; `*` means everywhere.
 `Status note:` lines are added by the tool when the status changes; earlier ones are kept.
-A line `Store: <path>` above the first block names a checks file kept outside the project, with classes carried from other projects; `brief` reads its `active` and `mandatory` blocks too. A project block with the same key wins.
+A line `Store: <path>` above the first block names a checks file kept outside the project, with classes carried from other projects; `brief` reads its `active` and `mandatory` blocks too. A project block with the same key wins unless it is a `candidate`. Before writing a project block for a class the store holds, copy the store's block and change the copy; a miss does that by itself.
 
 | Status | Meaning |
 |---|---|
@@ -278,5 +279,5 @@ python3 <dir>/ledger.py check-set <class> <status> --note "<why>"
 ```
 
 A miss is recorded with `raise`: set `"kind": "miss"`, `"found_how"`, and `"then": {"to": "confirmed", ...}`.
-The tool prints the earlier runs that could have seen it: one of its places (the anchor, or a path its evidence cites) was in their scope and existed at their commit, before it came to light; it prints the passes each recorded.
+The tool prints the earlier runs that could have seen it (a `follow-up` run that recorded no passes only verified fixes, and does not count): one of its places (the anchor, or a path its evidence cites) was in their scope and existed at their commit, before it came to light; it prints the passes each recorded.
 When there is one, it sets the check for that class to `mandatory` and says what the status was before, or creates a skeleton block when the class has no check. A check that was already `mandatory` is left unchanged.

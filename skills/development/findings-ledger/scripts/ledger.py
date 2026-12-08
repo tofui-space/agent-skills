@@ -152,10 +152,17 @@ def read_json_input(source):
         fail(f"input is not valid JSON: {error}")
 
 
-def fold_runs():
+DUPLICATE_HINT = ("two reviews wrote the ledger from the same base. Run `ledger.py check`, "
+                  "and with the user's yes renumber the later one (its line comes later in the "
+                  "file) by hand, together with the events that name it")
+
+
+def fold_runs(strict=True):
     runs = {}
     for event in read_events(RUNS):
         if event.get("event") == "start":
+            if strict and event["id"] in runs:
+                fail(f"run {event['id']} is started twice: {DUPLICATE_HINT}")
             runs[event["id"]] = dict(event, ended=False, check_results=[],
                                      not_examined=[], passes=[])
         elif event.get("event") == "end" and event.get("id") in runs:
@@ -178,6 +185,8 @@ def fold_findings():
     findings = {}
     for event in read_events(FINDINGS):
         kind = event.get("event")
+        if kind == "raise" and event.get("id") in findings:
+            fail(f"finding {event['id']} is raised twice: {DUPLICATE_HINT}")
         if kind == "raise":
             finding = dict(event)
             finding["state"] = "open"
@@ -316,6 +325,8 @@ def covering_runs(finding, runs):
     for run_id, run in runs.items():
         if not run["ended"] or run_id == finding.get("run"):
             continue
+        if run.get("kind") == "follow-up" and not run.get("passes"):
+            continue  # it verified fixes and was not asked to look for new defects
         in_scope = [p for p in places if path_matches(p, run.get("scope", []))
                     and not path_matches(p, run.get("out_of_scope", []))]
         if not in_scope:
@@ -356,6 +367,23 @@ def named_stores(path=CHECKS):
             if value:
                 found.append(value)
     return found
+
+
+def raw_block(path, key):
+    """The lines of one block of a checks file, without its heading, or None."""
+    if not path.exists():
+        return None
+    lines = path.read_text(encoding="utf-8").splitlines()
+    start = next((i for i, l in enumerate(lines) if l.strip() == f"### {key}"), None)
+    if start is None:
+        return None
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("#")), len(lines))
+    block = [l for l in lines[start + 1:end]]
+    while block and not block[0].strip():
+        block.pop(0)
+    while block and not block[-1].strip():
+        block.pop()
+    return block
 
 
 def read_checks(path=CHECKS):
@@ -409,6 +437,14 @@ def set_check_status(key, status, note):
     lines = text.splitlines()
     start = next((i for i, l in enumerate(lines) if l.strip() == f"### {key}"), None)
     if start is None:
+        for store in named_stores():
+            copied = raw_block(Path(store), key)
+            if copied:
+                copied = [l for l in copied if not l.startswith(("Status:", "Status note:"))]
+                block = ["", f"### {key}", ""] + copied + [
+                    f"Status: {status}", f"Status note: copied from {store}; {note}"]
+                CHECKS.write_text("\n".join(lines + block) + "\n", encoding="utf-8")
+                return "copied from the store", None
         block = [
             "", f"### {key}", "",
             "Rule: TODO: when <condition>, check <what>.",
@@ -886,7 +922,8 @@ def cmd_brief(args):
             status = check.get("Status", "candidate")
             if status not in ("mandatory", "active"):
                 continue
-            if origin == "project" or key not in checks:
+            if origin == "project" or key not in checks \
+                    or checks[key].get("Status", "candidate") == "candidate":
                 if path_matches_any(scope_paths, check_scope(check)):
                     wanted.append((origin, key, check, status))
 
@@ -983,6 +1020,10 @@ def cmd_learn(args):
     runs = fold_runs()
     checks = read_checks()
     counts = counters(fold_findings(), runs, checks)
+    for store in named_stores():
+        for key, check in read_checks(Path(store)).items():
+            if key not in checks or checks[key].get("Status", "candidate") == "candidate":
+                checks[key] = dict(check, Store=store)
     ended = [r for r, run in runs.items() if run["ended"]]
     previous = learn_events()
     if previous:
@@ -999,9 +1040,15 @@ def cmd_learn(args):
         check = checks.get(key)
         status = check.get("Status") if check else None
         hits = c["ids"]["confirmed"]
-        if c["missed"] and status not in ("mandatory", "mechanized"):
-            proposals.append((key, "set Status to mandatory",
-                              f"missed in a covered place: {ids(c['ids']['missed'])}"))
+        notes = check.get("Status note", []) if check else []
+        notes = " ".join(notes if isinstance(notes, list) else [notes])
+        # A miss already named in a Status note was applied; a status changed since is a decision.
+        unapplied = [m for m in c["ids"]["missed"] if not re.search(rf"\b{m}\b", notes)]
+        if unapplied and status not in ("mandatory", "mechanized"):
+            where = f" (in the store {check['Store']}: copy it into checks.md first)" \
+                if check and check.get("Store") else ""
+            proposals.append((key, "set Status to mandatory" + where,
+                              f"missed in a covered place: {ids(unapplied)}"))
         if c["outside_scope"]:
             proposals.append((key, "ask why these places were in no review's scope",
                               f"found outside every review's scope: {ids(c['ids']['outside_scope'])}"))
@@ -1118,7 +1165,7 @@ def cmd_report(args):
 def cmd_check(args):
     """Validate the three files."""
     problems, remarks = [], []
-    runs = fold_runs()
+    runs = fold_runs(strict=False)
     findings, state = {}, {}
     for event in read_events(FINDINGS):
         try:
