@@ -48,6 +48,7 @@ yes — it stops the question being asked again.
 | [optimize-context](#optimize-context) | general | ✓ | ✓ | ✓ | ✓ | · | land |
 | [strict-review](#strict-review) | development | ✓ | ✓ | ✓ | ✓ | · | confirm the drafting choices; land |
 | [findings-ledger](#findings-ledger) | development | ✓ | ✓ | ✓ | ✓ | · | confirm the drafting choices; land |
+| [expression-consistency](#expression-consistency) | development · rule | ✓ | ✓ | · | ✓ | · | review, then land |
 
 The `?` marks were inferred from the filesystem on 2026-09-13, not from records. Treat them as "no
 evidence either way" and check rather than assume.
@@ -353,6 +354,29 @@ with one inbox branch for anything that cannot be placed confidently.
 person runs them); run probe 3 (ID lifetime across commits, path selectors for added and deleted
 files, dependency failure, untracked files predating a checkpoint, collision on apply, 20-cycle
 endurance); write the small script behind the change listing and the conservation check.
+
+---
+
+### expression-consistency
+
+`development` · rule, not a skill · drafted 2026-12-08 · body 910w · `paths:` the code-file glob of `comments.md`, without `xml`
+
+Keeps names and mechanisms consistent with the codebase: one verb per meaning, one accessor shape, and one mechanism per recurring concern in a layer (errors, logging, data access, configuration, time and identifiers, validation). Before naming or choosing, look up how the nearest code of the same kind does it. Written after the author found generated code mixing `assert` and `check`, `getX` and `xOf`, throwing and returning, the logger and the console, a framework wrapper and the raw table.
+
+**Asked by the author (2026-12-08):** a rule for expression consistency, for framework code above all, where API consistency is key; and the rules are defaults, since no single set of guidelines decides every case.
+
+**Chosen by the drafting session, not confirmed by the author:**
+
+- **A rule, not a skill,** so that it loads on every code file that is written.
+- **Two ways already in the codebase:** follow the nearest code of the same layer, report the split, and do not unify it unasked.
+- **In review:** low severity, medium on a published surface or when it will mislead the next change; never blocking on its own; a split that existed before the change is reported once, apart from the change's findings.
+- **Overlaps that agree:** `decorative-modules` (the codebase's word for a concept), framework-design principle P12 (one name per concept), and the `developer-experience` entry on conventions. None is referenced.
+
+**Related change:** `what-would-john-ousterhout-do` had told the reviewer to ignore naming conventions unless they caused obscurity, which left out Ousterhout's own chapter 17, "Consistency". Review step 1 and the scope rule now treat inconsistency as a symptom, and `references/red-flags.md` lists "Consistency (chapter 17)", marked as a principle and not one of the book's named red flags.
+
+**Size (2026-12-08):** privacy scan clean with no denylist loaded; `tofui-skills list` shows it as `development/expression-consistency`.
+
+**Left:** review; land.
 
 ---
 

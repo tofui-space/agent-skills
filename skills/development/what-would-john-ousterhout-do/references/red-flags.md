@@ -78,6 +78,12 @@ The behavior or meaning of code can't be understood from a quick read.
 - **Detect**: relies on distant invariants, event ordering, or generic containers (tuples/dicts as records) whose meaning isn't local; clever expressions needing mental execution.
 - **Fix**: make meaning local — named types instead of generic containers, explicit structure, or a comment stating the invariant.
 
+## Consistency (chapter 17; a principle, not one of the book's named red flags)
+Similar things are done in similar ways, and different things in different ways. The book applies it to names, coding style, interfaces, design patterns and invariants: once a reader has learned how one case works, they can rely on it for the others. Cite it in findings as "Consistency (ch. 17)".
+- **Detect**: one concept under two names (`assertValid` here, `checkValid` there for the same contract; `getUser` beside `orderOf`); one name for two concepts; one concern handled two ways in the same layer (one function throws where its sibling returns an error value; one module logs to the logger and the next to the console; one query goes through the framework's data wrapper and the next straight to the table).
+- **Fix**: follow the convention the codebase already has ("when in Rome"). When it has two, choose one, say so, and convert the rest as a separate change. Where a tool can check the convention (a lint rule, a restricted import), propose the tool.
+- **Not this flag**: a different mechanism where the situation differs (a boundary layer, a hot path). The chapter warns against forcing dissimilar things into one pattern; the difference should then be visible in the code or its comment.
+
 ---
 
 # Decision heuristics used across flags
