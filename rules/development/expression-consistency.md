@@ -12,7 +12,7 @@ Its cost is that every reader and caller has to learn two ways of doing one thin
 Generated code drifts this way easily, because each piece is written against the file in view rather than against the codebase.
 
 These are defaults, not a complete code of practice.
-When two of them pull in different directions, or the codebase's convention is itself the problem, state the trade-off and choose; do not hide the choice.
+When two of them pull in different directions, or following a convention would cause a defect (see "When consistency gives way"), state the trade-off and choose; do not hide the choice.
 An explicit user instruction wins over this rule.
 
 ## Contents
@@ -31,7 +31,7 @@ An explicit user instruction wins over this rule.
 * Before naming something, or choosing how to handle a recurring concern, find how the codebase already does it.
   Look at the nearest code of the same kind first (the same module, the same layer), then search the rest of the codebase for the verbs, calls and imports involved.
   The file in view is not enough: the convention is often set elsewhere.
-* Use what you find, at the layer you are writing in.
+* Use what you find, at the layer you are writing in, even when only one place does it that way.
 
 ## Vocabulary
 
@@ -41,7 +41,7 @@ An explicit user instruction wins over this rule.
 * The same holds for other recurring pairs: `define` and `declare`, `create` and `make`, `get` and `fetch`, `remove` and `delete`.
 * One shape per kind of accessor.
   `getUser` beside `orderOf` makes the reader ask whether the two differ.
-* A name already used for one thing is not reused for another.
+* A name visible beyond one function (an exported symbol, a type, a domain term) is not reused for another thing.
 * Use the domain word the codebase already uses; do not introduce a synonym for an existing concept.
 
 ## Mechanisms
@@ -67,7 +67,7 @@ Say why in a comment at that place, so that the difference reads as intended.
 
 ## When there is no convention yet
 
-* Choose the platform's or the framework's idiom.
+* When nothing in the codebase handles the concern yet, choose the platform's or the framework's idiom.
 * Say in the summary of the change that it sets a convention, so that the next change follows it.
   When the project has a conventions document, propose adding the convention there.
 
@@ -77,6 +77,7 @@ Say why in a comment at that place, so that the difference reads as intended.
   A second way of doing one thing costs every later reader more than the gain in one place.
 * Do not follow a convention into a defect.
   When following it would cause a bug, a security problem or a broken contract, write the correct code and tell the user that the convention itself needs a decision.
+* A convention does not override what a name must say. Do not copy a role noun that names no operation (`Manager`, `Handler`, `Helper`) or a pattern name whose pattern is absent, unless the framework itself defines that role; name the new code for what it does, and report the convention.
 * Do not rename or restructure existing code for consistency unless the task asks for it.
 * On a published surface (a framework, a library, an SDK, a public API), hold to the established pattern even when another would be better in isolation.
   Every caller pays for a second pattern for as long as it exists.
@@ -88,9 +89,10 @@ A convention that a machine enforces does not drift.
 
 ## In review
 
-* A departure from the codebase's established name or mechanism for a concern is a finding.
-  Show that the form is established: the search, and how many places use each form.
-  One other place is not a convention.
+* A departure from the name or mechanism that the nearest code of the same layer uses for a concern is a finding.
+  Show the evidence: the search, and how many places in that layer use each form.
+  A form used in only one place is not established enough to raise a finding.
+  When the layer itself uses two forms, the change is not departing: report the split as below.
 * Its severity is low; medium when it sits on a published surface, or will mislead the next change into the wrong form.
   It does not block work on its own.
 * A split that existed before the change is not the change's fault.

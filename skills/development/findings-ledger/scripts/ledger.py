@@ -152,17 +152,19 @@ def read_json_input(source):
         fail(f"input is not valid JSON: {error}")
 
 
-DUPLICATE_HINT = ("two reviews wrote the ledger from the same base. Run `ledger.py check`, "
-                  "and with the user's yes renumber the later one (its line comes later in the "
-                  "file) by hand, together with the events that name it")
+DUPLICATE_HINT = ("two reviews wrote the ledger from the same base. Run `ledger.py check`, and "
+                  "with the user's yes renumber the later review's run and findings by hand, as "
+                  "the README's section \"Where the ledger is read and written\" describes")
 
 
 def fold_runs(strict=True):
     runs = {}
     for event in read_events(RUNS):
         if event.get("event") == "start":
-            if strict and event["id"] in runs:
-                fail(f"run {event['id']} is started twice: {DUPLICATE_HINT}")
+            if event["id"] in runs:
+                if strict:
+                    fail(f"run {event['id']} is started twice: {DUPLICATE_HINT}")
+                continue  # `check` reports it; keep the first run as it was
             runs[event["id"]] = dict(event, ended=False, check_results=[],
                                      not_examined=[], passes=[])
         elif event.get("event") == "end" and event.get("id") in runs:
@@ -427,43 +429,72 @@ def check_scope(check):
     return [item for item in (i.strip().strip("`") for i in items) if item] or ["*"]
 
 
-def set_check_status(key, status, note):
-    """Change the Status line of a check, or append a skeleton block.
+def set_check_status(key, status, note, sources=None, note_if_unchanged=False):
+    """Change the Status line of a check, or add its block.
 
-    Earlier `Status note:` lines are kept; the new one is added after them.
+    With no project block, or only a project `candidate`, a block for the same
+    key in a store named on a `Store:` line is copied in; its `Sources` are
+    replaced by `sources`, because they name findings of another project.
+    Otherwise a skeleton block is added. Earlier `Status note:` lines are kept;
+    the new one is added after them. With `note_if_unchanged`, a check that
+    already has the status still gets the note, so the ledger shows the event.
     Returns (outcome, previous status).
     """
     text = CHECKS.read_text(encoding="utf-8") if CHECKS.exists() else "# Checks\n"
     lines = text.splitlines()
     start = next((i for i, l in enumerate(lines) if l.strip() == f"### {key}"), None)
-    if start is None:
+    end = None
+    previous = None
+    if start is not None:
+        end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("#")), len(lines))
+        previous = next((l.split(":", 1)[1].strip() for l in lines[start + 1:end]
+                         if l.startswith("Status:")), None)
+    if start is None or previous == "candidate":
         for store in named_stores():
             copied = raw_block(Path(store), key)
             if copied:
-                copied = [l for l in copied if not l.startswith(("Status:", "Status note:"))]
-                block = ["", f"### {key}", ""] + copied + [
+                copied = [l for l in copied
+                          if not l.startswith(("Status:", "Status note:", "Sources:"))]
+                block = [f"### {key}", ""] + copied + (
+                    [f"Sources: {sources}"] if sources else []) + [
                     f"Status: {status}", f"Status note: copied from {store}; {note}"]
-                CHECKS.write_text("\n".join(lines + block) + "\n", encoding="utf-8")
-                return "copied from the store", None
+                if start is None:
+                    lines = lines + [""] + block
+                else:
+                    lines[start:end] = block + ([""] if end < len(lines) else [])
+                CHECKS.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                return "copied from the store", previous
+    if start is None:
         block = [
             "", f"### {key}", "",
             "Rule: TODO: when <condition>, check <what>.",
             "Root cause pattern: TODO",
             "How to look: TODO",
             "Scope: *",
+        ] + ([f"Sources: {sources}"] if sources else []) + [
             f"Status: {status}",
             f"Status note: {note}",
             "Confirmed by the user: no",
         ]
         CHECKS.write_text("\n".join(lines + block) + "\n", encoding="utf-8")
         return "added", None
-    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("#")), len(lines))
     block = lines[start + 1:end]
     while block and not block[-1].strip():
         block.pop()
     at = next((i for i, l in enumerate(block) if l.startswith("Status:")), None)
     previous = None
     if at is not None and block[at].split(":", 1)[1].strip() == status:
+        if not note_if_unchanged:
+            return "unchanged", status
+        last_note = at
+        for i in range(at + 1, len(block)):
+            if block[i].startswith("Status note:"):
+                last_note = i
+            elif FIELD.match(block[i]) or not block[i].startswith("- "):
+                break
+        block.insert(last_note + 1, f"Status note: {note}")
+        lines[start + 1:end] = block + ([""] if end < len(lines) else [])
+        CHECKS.write_text("\n".join(lines) + "\n", encoding="utf-8")
         return "unchanged", status
     if at is None:
         block += [f"Status: {status}", f"Status note: {note}"]
@@ -769,16 +800,18 @@ def cmd_raise(args):
             outcome, previous = set_check_status(
                 event["class"], "mandatory",
                 f"miss {finding_id}, came to light {event.get('found_on') or today(args)}; "
-                f"earlier runs covered it: {', '.join(r for r, _ in covering)}")
+                f"earlier runs covered it: {', '.join(r for r, _ in covering)}",
+                sources=finding_id, note_if_unchanged=True)
             if outcome == "unchanged":
-                print(f"  check '{event['class']}' was already mandatory; its block is unchanged")
+                print(f"  check '{event['class']}' was already mandatory; "
+                      "only a Status note naming the miss was added")
             else:
                 was = f" (was {previous})" if previous else ""
                 print(f"  check '{event['class']}' {outcome}: Status is now mandatory{was}")
         else:
-            print(f"  no ended run had {places} in scope before "
-                  f"{event.get('found_on') or event['at']}: the defect lay outside every "
-                  "review's scope, so no review missed it")
+            print(f"  no ended run that looked for new defects had {places} in scope before "
+                  f"{event.get('found_on') or event['at']} (a follow-up run with no recorded "
+                  "passes only verified fixes): no review missed it")
 
 
 def cmd_set(args):
@@ -998,8 +1031,18 @@ def cmd_brief(args):
               f"of which found outside a review {entry['missed']}")
 
 
-def cmd_counters(args):
+def checks_with_stores():
+    """The project's checks, plus store blocks for keys the project lacks or has only as a candidate."""
     checks = read_checks()
+    for store in named_stores():
+        for key, check in read_checks(Path(store)).items():
+            if key not in checks or checks[key].get("Status", "candidate") == "candidate":
+                checks[key] = dict(check, Store=store)
+    return checks
+
+
+def cmd_counters(args):
+    checks = checks_with_stores()
     counts = counters(fold_findings(), fold_runs(), checks)
     print("class | status | raised | confirmed | rejected | false positive | raised again "
           "| missed | outside scope | regressed | clean runs since")
@@ -1007,6 +1050,8 @@ def cmd_counters(args):
     for key in sorted(counts):
         c = counts[key]
         status = checks.get(key, {}).get("Status", "no check")
+        if checks.get(key, {}).get("Store"):
+            status += " (in the store)"
         print(f"{key} | {status} | {c['raised']} | {c['confirmed']} | {c['rejected']} | "
               f"{c['false_positive']} | {c['raised_again']} | {c['missed']} | "
               f"{c['outside_scope']} | {c['regressed']} | {c['clean_runs_since']}")
@@ -1018,12 +1063,8 @@ def ids(items):
 
 def cmd_learn(args):
     runs = fold_runs()
-    checks = read_checks()
+    checks = checks_with_stores()
     counts = counters(fold_findings(), runs, checks)
-    for store in named_stores():
-        for key, check in read_checks(Path(store)).items():
-            if key not in checks or checks[key].get("Status", "candidate") == "candidate":
-                checks[key] = dict(check, Store=store)
     ended = [r for r, run in runs.items() if run["ended"]]
     previous = learn_events()
     if previous:
@@ -1047,7 +1088,7 @@ def cmd_learn(args):
         if unapplied and status not in ("mandatory", "mechanized"):
             where = f" (in the store {check['Store']}: copy it into checks.md first)" \
                 if check and check.get("Store") else ""
-            proposals.append((key, "set Status to mandatory" + where,
+            proposals.append((key, f"set Status to mandatory{where}, naming {ids(unapplied)} in --note",
                               f"missed in a covered place: {ids(unapplied)}"))
         if c["outside_scope"]:
             proposals.append((key, "ask why these places were in no review's scope",
@@ -1166,11 +1207,14 @@ def cmd_check(args):
     """Validate the three files."""
     problems, remarks = [], []
     runs = fold_runs(strict=False)
-    findings, state = {}, {}
+    findings, state, duplicates = {}, {}, set()
     for event in read_events(FINDINGS):
+        if event.get("id") in duplicates and event.get("event") != "raise":
+            continue  # its events cannot be told apart until the duplicate is renumbered
         try:
             if event.get("event") == "raise":
                 if event["id"] in findings:
+                    duplicates.add(event["id"])
                     fail(f"raised twice ({findings[event['id']].get('title')!r} and "
                          f"{event.get('title')!r}): two reviews wrote the ledger from the same "
                          "base; renumber the later one by hand")
@@ -1316,9 +1360,24 @@ def build_parser():
     return parser
 
 
+def refuse_duplicates():
+    """Stop on an identifier used twice, as two reviews from one base leave it."""
+    seen = {}
+    for path, kind in ((RUNS, "start"), (FINDINGS, "raise")):
+        for event in read_events(path):
+            if event.get("event") == kind:
+                if event.get("id") in seen:
+                    what = "run" if kind == "start" else "finding"
+                    fail(f"{what} {event['id']} is {'started' if kind == 'start' else 'raised'} "
+                         f"twice: {DUPLICATE_HINT}")
+                seen[event.get("id")] = True
+
+
 def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
+        if args.command not in ("init", "check"):
+            refuse_duplicates()
         return args.func(args) or 0
     except LedgerError as error:
         print(f"error: {error}", file=sys.stderr)

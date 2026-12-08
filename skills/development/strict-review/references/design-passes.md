@@ -18,7 +18,7 @@
 A design document, a spec, a decision record, an RFC, an interface or API definition, a data model, or an architecture description.
 The review is about whether the design will meet its goals, not about the quality of the prose.
 Visual or UI design is not covered.
-There is no change and no base: "pre-existing" findings and the step 1 test comparison do not apply.
+There is no change and no base, so "pre-existing" findings and the step 1 test comparison do not apply. The exception is a revision of a design reviewed before: there a finding in what the revision did not change is pre-existing ("What may block" in SKILL.md).
 
 ## Entry conditions for a design
 

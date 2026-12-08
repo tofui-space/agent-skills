@@ -55,7 +55,7 @@ They are small counts on purpose: one project's ledger never holds enough entrie
 | Condition | Proposal | Who decides |
 |---|---|---|
 | A miss in a covered place | Status `mandatory` | Automatic: the tool sets it when the miss is recorded; `learn` repeats it only for a miss no `Status note` names, so a status the user set after the miss stays |
-| A miss outside every run's scope | Ask why that place was never reviewed | The user |
+| A miss in no scope of a run that looked for new defects | Ask why that place was not reviewed | The user |
 | Confirmed at least once and no check exists | **Add**: write a `candidate` check, scoped to where the findings are | May be written without asking; it becomes `active` when the user confirms it |
 | A `candidate` check and two occurrences | **Promote** it to `active` | The user |
 | A confirmed finding of the class outside the check's `Scope` | **Widen** the scope to include that place | The user |

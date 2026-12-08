@@ -41,11 +41,15 @@ Leave out a section that has no content, except "Not examined": write "Nothing i
 
 ## Pre-existing findings
 
-<code review of a change only: confirmed findings whose consequence occurs at the base too; each says what, if anything, the change adds>
+<a review of a change, or of a revision of a design reviewed before: confirmed findings whose consequence occurs at the base too. What the change adds to one is a finding of its own under Findings>
 
 ## Unresolved
 
 <one short entry per candidate neither confirmed nor refuted, not a full finding block: identifier, the severity it would have if confirmed, the candidate in one line, and what would settle it>
+
+## Questions for the author
+
+<each decision nobody has made that a candidate turns on, such as a trade-off: the choice, and why its answer matters>
 
 ## Raised and refuted
 
@@ -57,7 +61,7 @@ Leave out a section that has no content, except "Not examined": write "Nothing i
 
 ## Earlier findings in scope
 
-<one line per finding whose state this review bears on: verified as fixed, came back, still present, raised again and not reported, evidence moved>
+<one line per finding whose state this review bears on: verified as fixed, came back, still present, raised again and not reported, evidence moved; and each candidate held back because it reverses an earlier position without new evidence, with that position>
 
 ## Not examined
 
@@ -68,13 +72,9 @@ Leave out a section that has no content, except "Not examined": write "Nothing i
 <siblings or defects seen outside the scope, with how far each was checked: run, read, or only seen>
 ```
 
-Design mode adds, after "Unresolved":
+Design mode adds, after "Questions for the author":
 
 ```markdown
-## Questions for the author
-
-<each question, and why its answer matters>
-
 ## Gaps
 
 <each part the passes ask for that the document does not have and no stated goal requires: the sections searched, and what the gap leaves open>

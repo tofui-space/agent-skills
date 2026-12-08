@@ -359,7 +359,7 @@ endurance); write the small script behind the change listing and the conservatio
 
 ### expression-consistency
 
-`development` · rule, not a skill · drafted 2026-12-08 · body 910w · `paths:` the code-file glob of `comments.md`, without `xml`
+`development` · rule, not a skill · drafted 2026-12-08 · body 1024w · `paths:` the code-file glob of `comments.md`, without `xml`
 
 Keeps names and mechanisms consistent with the codebase: one verb per meaning, one accessor shape, and one mechanism per recurring concern in a layer (errors, logging, data access, configuration, time and identifiers, validation). Before naming or choosing, look up how the nearest code of the same kind does it. Written after the author found generated code mixing `assert` and `check`, `getX` and `xOf`, throwing and returning, the logger and the console, a framework wrapper and the raw table.
 
@@ -374,7 +374,9 @@ Keeps names and mechanisms consistent with the codebase: one verb per meaning, o
 
 **Related change:** `what-would-john-ousterhout-do` had told the reviewer to ignore naming conventions unless they caused obscurity, which left out Ousterhout's own chapter 17, "Consistency". Review step 1 and the scope rule now treat inconsistency as a symptom, and `references/red-flags.md` lists "Consistency (chapter 17)", marked as a principle and not one of the book's named red flags.
 
-**Size (2026-12-08):** privacy scan clean with no denylist loaded; `tofui-skills list` shows it as `development/expression-consistency`.
+**Second review pass (2026-12-08):** applied: in review, compare with the nearest code of the same layer, and a form used in one place is not established; when writing, follow even a single existing use; the override is limited to following a convention into a defect; reused-name rule limited to names visible beyond one function; a convention does not make a role noun or empty pattern name right. The Ousterhout catalog entry now needs a search with counts, and leaves formatting and vague-name conventions to their own rules.
+
+**Size (2026-12-08):** body 1024w; privacy scan clean with no denylist loaded; `tofui-skills list` shows it as `development/expression-consistency`.
 
 **Left:** review; land.
 
@@ -702,7 +704,7 @@ Not run: Arm64, macOS, a release build, evals, description optimization; no seco
 
 ### strict-review
 
-`development` · drafted 2026-12-08 · body 3909w · description 140w (793 characters) · has `references/` (6 files)
+`development` · drafted 2026-12-08 · body 4093w · description 140w (793 characters) · has `references/` (6 files)
 
 A review method for code changes and software designs, with four modes: Code, Design, Follow-up, Readiness. Ten steps: entry, understand, build the brief from the project's review record and set it aside, independent passes, targeted pass from the record, sibling sweep, refute, reconcile with the record, record, report.
 
@@ -732,6 +734,8 @@ Handoff with the next steps: `docs/handoffs/2026-12-08-strict-review-skills-1.md
 
 **Token cuts (2026-12-08):** Readiness mode moved to `references/readiness.md`, and the ledger detail of steps 5, 8 and 9 to `references/ledger.md`; each loads only when used. The body went from about 6,400 to about 5,500 tokens (estimated at four characters per token).
 
+**Second review pass (2026-12-08):** fresh agents on everything since `426cb6f`: 20 findings here and in the rule and the Ousterhout skill, all applied. The four questions of "What may block" now run at the end of step 7, before the ledger is written; questions 1 and 2 apply only to a change; the part a change adds to a pre-existing defect is a finding of the change; an earlier position must be an explicit statement, and a finding held back by question 4 goes under "Earlier findings in scope", not "Raised and refuted"; "Questions for the author" is a report section in code mode too, where trade-offs go; a suspicion the user names is checked at step 1, before the project commands; a follow-up's miss is tested against the earlier round's base; a ledger match in state `confirmed`, `partly-fixed` or `regressed` gets a note, not a state change the tool refuses. Reports: `final-review-pass2-*.md`. Body now about 5,750 tokens.
+
 **Size (2026-12-08):** `quick_validate` valid; privacy scan clean with no denylist loaded. Seal report given before the final review.
 
 **Left:** confirm the drafting choices above; a trial with separate contexts; land.
@@ -740,7 +744,7 @@ Handoff with the next steps: `docs/handoffs/2026-12-08-strict-review-skills-1.md
 
 ### findings-ledger
 
-`development` · drafted 2026-12-08 · body 2575w · description 148w (834 characters) · has `references/` (3 files), `scripts/ledger.py` (1329 lines), `assets/README.md`
+`development` · drafted 2026-12-08 · body 2605w · description 148w (834 characters) · has `references/` (3 files), `scripts/ledger.py` (1388 lines), `assets/README.md`
 
 Sets up and maintains a project's review record in `review-ledger/`: `findings.jsonl` and `runs.jsonl` as append-only event logs, `checks.md` with one block per defect class, and the tool `ledger.py`. Tasks: set up, record, triage, follow-up, miss, learn. The learn task turns confirmed and missed findings into checks that later reviews must run.
 
@@ -765,5 +769,7 @@ Sets up and maintains a project's review record in `review-ledger/`: `findings.j
 **Re-check (2026-12-08):** see strict-review. For this skill: the ask-first rule covers shared state, not worktrees; Follow-up runs only when the user asks to verify a fix and not for a re-review; `absent` only when a reproduction ran and did not show the defect; a verification moves an open finding (README rule 4); duplicate identifiers stop every command; a follow-up run with no passes does not count as covering a miss; a store block is copied on a miss and is not hidden by a project candidate; `learn` does not re-propose `mandatory` after the user changed the status.
 
 **Token cuts (2026-12-08):** the Miss task moved to `references/miss.md`, read only for a miss. The body went from about 4,600 to about 3,700 tokens; the README (about 5,100) is still read on every use.
+
+**Second review pass (2026-12-08):** a fresh agent ran the tool on every changed behavior: 13 findings, all applied and retested. A miss on a check already `mandatory` now leaves a Status note, so `learn` no longer re-proposes `mandatory` after the user lowers it; `counters` lists store classes; a store block replaces a project candidate on a miss and drops the store's `Sources`; every command except `init` and `check` stops on a duplicate identifier, and `check` gives no follow-on errors; the no-covering-run message no longer says the place was outside every scope; an abandoned change's `regressed` finding goes back to `fixed`; Follow-up no longer sets `settle_by` on an existing finding or records a fix for an `absent` one.
 
 **Left:** confirm the drafting choices above; decide whether `ledger.py` gets a test suite; land.

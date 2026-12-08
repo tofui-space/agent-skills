@@ -63,7 +63,7 @@ python3 <scratch-dir>/ledger-base/<ledger-dir>/ledger.py brief --paths <path>...
 
 Run every later command of that review with the `ledger.py` in that worktree.
 Leave the changes there uncommitted, and tell the user the path: committing them to the base branch is the user's decision.
-Identifiers are counted from the ledger in that worktree. Until one review's entries are committed to the base branch, a second review's worktree neither sees them nor gets distinct identifiers. When both are committed, every command stops on an identifier used twice, and `ledger.py check` lists them. With the user's yes, renumber the later one (its line comes later in the file) by hand, with the events that name it: the one hand edit of these files. Give `run` on every state change and note made during a review, so that those events can be told apart.
+Identifiers are counted from the ledger in that worktree. Until one review's entries are committed to the base branch, a second review's worktree neither sees them nor gets distinct identifiers. When both are committed, every command except `init` and `check` stops on an identifier used twice, and `ledger.py check` lists them. With the user's yes, renumber the later review by hand, the one hand edit of these files: after a merge, each review's lines stay together in each file, and the later review's lines are those after the earlier review's. Give its run and each of its findings the next free identifier, change the events below those lines that name them, and add back an `end` line for its run when the merge kept only one of two identical ones.
 When the change under review itself edits the ledger directory, say so in the review.
 
 When the work under review is already on the base branch (a module at a commit, a design document), read and write the ledger in place.
@@ -74,7 +74,7 @@ Until then, leave the ledger directory out of every search of the repository: it
 A run that is recorded at the end of a review gives `run-start` the date the review began (`--date`).
 
 A finding raised in the review of a change exists only in that change until it merges; the run's commit says where it was seen.
-When the change is abandoned, set each of its findings that is still open, confirmed or regressed to `absent`, with `last_seen_run` the review's run and the note "change abandoned".
+When the change is abandoned, set each of its findings that is still open or confirmed to `absent`, with `last_seen_run` the review's run and the note "change abandoned". A finding it moved to `regressed` goes back to `fixed`, with its earlier `fix_ref` and `verified_in_run` and the same note: the base branch still has the fix.
 
 ## States of a finding
 
@@ -266,7 +266,7 @@ python3 <dir>/ledger.py list [--state <s>...] [--class <key>] [--path <path>...]
 python3 <dir>/ledger.py show <F-id>          # history and notes
 python3 <dir>/ledger.py block <F-id>...      # findings in the form of a review report
 python3 <dir>/ledger.py report               # findings that still need work
-python3 <dir>/ledger.py counters             # counts per class, and every class key in use
+python3 <dir>/ledger.py counters             # counts per class, and every class key in use, a store's included
 python3 <dir>/ledger.py stale                # dismissals due for recheck, anchors gone, findings still open after two later runs
 python3 <dir>/ledger.py check                # validate the files
 ```
@@ -280,4 +280,4 @@ python3 <dir>/ledger.py check-set <class> <status> --note "<why>"
 
 A miss is recorded with `raise`: set `"kind": "miss"`, `"found_how"`, and `"then": {"to": "confirmed", ...}`.
 The tool prints the earlier runs that could have seen it (a `follow-up` run that recorded no passes only verified fixes, and does not count): one of its places (the anchor, or a path its evidence cites) was in their scope and existed at their commit, before it came to light; it prints the passes each recorded.
-When there is one, it sets the check for that class to `mandatory` and says what the status was before, or creates a skeleton block when the class has no check. A check that was already `mandatory` is left unchanged.
+When there is one, it sets the check for that class to `mandatory` and says what the status was before. When the project has no block for the class, or only a `candidate`, it copies the block of a store named on a `Store:` line, with `Sources` set to the miss; with no store block either, it adds a skeleton block. A check that was already `mandatory` gets only a `Status note` naming the miss.
