@@ -46,8 +46,8 @@ yes — it stops the question being asked again.
 | [gate-map](#gate-map) | development | ✓ | ✓ | ✓ | ✓ | · | land |
 | [framework-design](#framework-design) | development | ✓ | ✓ | ✓ | ✓ | · | decide on evals; land |
 | [optimize-context](#optimize-context) | general | ✓ | ✓ | ✓ | ✓ | · | land |
-| [strict-review](#strict-review) | development | ✓ | ✓ | · | ✓ | · | ask about `skill-final-review`; confirm the drafting choices |
-| [findings-ledger](#findings-ledger) | development | ✓ | ✓ | · | ✓ | · | ask about `skill-final-review`; confirm the drafting choices |
+| [strict-review](#strict-review) | development | ✓ | ✓ | ✓ | ✓ | · | confirm the drafting choices; land |
+| [findings-ledger](#findings-ledger) | development | ✓ | ✓ | ✓ | ✓ | · | confirm the drafting choices; land |
 
 The `?` marks were inferred from the filesystem on 2026-09-13, not from records. Treat them as "no
 evidence either way" and check rather than assume.
@@ -678,7 +678,7 @@ Not run: Arm64, macOS, a release build, evals, description optimization; no seco
 
 ### strict-review
 
-`development` · drafted 2026-12-08 · body 3423w · description 148w (834 characters) · has `references/` (4 files)
+`development` · drafted 2026-12-08 · body 3637w · description 140w (793 characters) · has `references/` (4 files)
 
 A review method for code changes and software designs, with four modes: Code, Design, Follow-up, Readiness. Ten steps: entry, understand, build the brief from the project's review record and set it aside, independent passes, targeted pass from the record, sibling sweep, refute, reconcile with the record, record, report.
 
@@ -700,15 +700,17 @@ Handoff with the next steps: `docs/handoffs/2026-12-08-strict-review-skills-1.md
 
 **Trials 2 (2026-12-08), on fixtures no example describes, one context each:** code found all 5 seeded defects plus the removed and weakened tests, left the decoy closed after rechecking its premise, and wrote the record in a base-branch worktree. Design found all 5 seeded defects, both seeded gaps and the ambiguity, with no false positive. Friction (15 and 16 items) applied except design item 16 (fewer passes on a small document), declined. Reports: `code-trial-2.md`, `design-trial-2.md` in the same folder. Neither trial had separate contexts, so the independent-pass design is still untested.
 
-**Size (2026-12-08):** `quick_validate` valid; privacy scan clean with no denylist loaded. Seal report given.
+**Final review (2026-12-08):** `skill-final-review` in a fresh agent: 13 blocking, 9 non-blocking. The author chose to apply all of them; applied. Report: `final-review-strict-review.md` in the trials folder. The main changes: precedence against other skills and against a request to fix; partial authorship is reviewed, not only Readiness; Readiness has a boundary and a rule for a failing check; a suspicion the user names is checked at the end of step 2 and opens the verdict; ask before checks that write outside the working tree; a check that already fails at the base does not block; the small-document limit is about 2,500 words; the anchor rule is stated once, at step 8; the guard table is removed; "ledger" names the store throughout; anti-triggers for UI design, requirements interviews and skill files.
 
-**Left:** ask the author about `skill-final-review`; confirm the drafting choices above; a trial with separate contexts; land.
+**Size (2026-12-08):** `quick_validate` valid; privacy scan clean with no denylist loaded. Seal report given before the final review.
+
+**Left:** confirm the drafting choices above; a trial with separate contexts; land.
 
 ---
 
 ### findings-ledger
 
-`development` · drafted 2026-12-08 · body 2832w · description 148w (834 characters) · has `references/` (2 files), `scripts/ledger.py` (1251 lines), `assets/README.md`
+`development` · drafted 2026-12-08 · body 3077w · description 148w (834 characters) · has `references/` (2 files), `scripts/ledger.py` (1282 lines), `assets/README.md`
 
 Sets up and maintains a project's review record in `review-ledger/`: `findings.jsonl` and `runs.jsonl` as append-only event logs, `checks.md` with one block per defect class, and the tool `ledger.py`. Tasks: set up, record, triage, follow-up, miss, learn. The learn task turns confirmed and missed findings into checks that later reviews must run.
 
@@ -728,4 +730,6 @@ Sets up and maintains a project's review record in `review-ledger/`: `findings.j
 
 **Size (2026-12-08):** `quick_validate` valid; privacy scan clean with no denylist loaded. Seal report given. `ledger.py` has no test suite in this repository; it was tested by hand on clean clones of the fixtures.
 
-**Left:** ask the author about `skill-final-review`; confirm the drafting choices above; decide whether `ledger.py` gets a test suite; land.
+**Final review (2026-12-08):** `skill-final-review` in a fresh agent: 11 blocking, 12 non-blocking. The author chose to apply all except NB9 (keep the two guardrails) and NB6 (covered by NB5); applied. Report: `final-review-findings-ledger.md` in the trials folder. The main changes: Follow-up runs only when no review method is running; the directory is always named `review-ledger/`; every reproduction runs in a worktree or scratch copy; a miss that makes a rejected, retired or mechanized check mandatory asks the user; `independent` defined once; `stale` runs after every write; Record confirms matched open findings and moves unseen ones to `absent`; the concurrent-identifier claim corrected and `check` reports duplicates; `regressed` may move to `absent`; a string `then` is refused; `brief` reads a `Store:` line in `checks.md`, and carried classes are written `active` on the user's yes.
+
+**Left:** confirm the drafting choices above; decide whether `ledger.py` gets a test suite; land.
