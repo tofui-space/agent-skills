@@ -46,6 +46,8 @@ yes — it stops the question being asked again.
 | [gate-map](#gate-map) | development | ✓ | ✓ | ✓ | ✓ | · | land |
 | [framework-design](#framework-design) | development | ✓ | ✓ | ✓ | ✓ | · | decide on evals; land |
 | [optimize-context](#optimize-context) | general | ✓ | ✓ | ✓ | ✓ | · | land |
+| [strict-review](#strict-review) | development | ✓ | ✓ | · | · | · | apply the three trial friction logs; then seal, review |
+| [findings-ledger](#findings-ledger) | development | ✓ | ✓ | · | · | · | fix `ledger.py` from the trial; then seal, review |
 
 The `?` marks were inferred from the filesystem on 2026-09-13, not from records. Treat them as "no
 evidence either way" and check rather than assume.
@@ -671,3 +673,49 @@ Not run: Arm64, macOS, a release build, evals, description optimization; no seco
 **Size (2026-11-15):** body 2,060 words; description 118 words and about 755 characters. Most of the growth since 2026-11-14 is in the uncommitted "Doing the work" and C# project changes. Privacy scan: zero errors. Skill validation passes.
 
 **Left:** decide which of the four TypeScript tool defects to fix in code.
+
+---
+
+### strict-review
+
+`development` · drafted 2026-12-08 · body 2236w · description 148w (834 characters) · has `references/` (4 files)
+
+A review method for code changes and software designs, with four modes: Code, Design, Follow-up, Readiness. Ten steps: entry, understand, build the brief from the project's review record and set it aside, independent passes, targeted pass from the record, sibling sweep, refute, reconcile with the record, report, record.
+
+Handoff with the next steps: `docs/handoffs/2026-12-08-strict-review-skills-1.md`. Research: `research/review-methods.md`.
+
+**Chosen by the drafting session, not confirmed by the author** — ask before treating any of these as decided:
+
+- **One skill for code and design, not two.** Both modes share the ten steps, and the author's skill listing is already over its size budget.
+- **No forced minimum number of findings; an empty result is allowed.**
+- **No confidence number per finding.** Severity plus a verification state (confirmed, rejected, unresolved).
+- **Standalone: the skill never names `findings-ledger`.** It looks for `**/review-ledger/findings.jsonl` and follows the README beside it.
+- **Software design only.** UI design review is not covered.
+- **Readiness mode is the answer to review used as trial and error.** No pre-commit or pre-push check was added to `fail-early`.
+
+**Trials (2026-12-08), one run per mode, no baseline without the skill:** the code trial reported all seeded defects and the design trial 5 of 7. One finding in each trial does not count, because the worked example in `references/code-passes.md` and `references/design-passes.md` describes the same defect as the fixture. Reports and friction logs (28 and 32 items): `docs/handoffs/2026-12-08-strict-review-skills-1-trials/`. No friction item is applied yet.
+
+**Size (2026-12-08):** `quick_validate` valid; privacy scan clean with no denylist loaded. No seal report given yet.
+
+**Left:** apply the friction logs (handoff, next steps 4 and 5); replace both worked examples; run the trials again on fixtures the examples do not describe; seal; ask the author about `skill-final-review`; land.
+
+---
+
+### findings-ledger
+
+`development` · drafted 2026-12-08 · body 1806w · description 148w (834 characters) · has `references/` (2 files), `scripts/ledger.py` (830 lines), `assets/README.md`
+
+Sets up and maintains a project's review record in `review-ledger/`: `findings.jsonl` and `runs.jsonl` as append-only event logs, `checks.md` with one block per defect class, and the tool `ledger.py`. Tasks: set up, record, triage, follow-up, miss, learn. The learn task turns confirmed and missed findings into checks that later reviews must run.
+
+**Chosen by the drafting session, not confirmed by the author** — ask before treating any of these as decided:
+
+- **Format: Markdown for checks, JSON lines plus a script for findings.** Default directory `docs/review-ledger/`, asked once at setup.
+- **A finding has no author field.**
+- **A miss in a place an earlier run covered sets the class's check to `mandatory`.** This rule has no source; `references/sources.md` says so.
+- **Only a person dismisses a finding; a model proposes a check and the author or an outcome promotes it.**
+
+**Trial (2026-12-08), one run:** record, miss and learn worked end to end on a fixture. 28 friction items, several of them defects in `ledger.py`: a regression is not counted by `counters` or `learn`; a review that raises a closed finding again leaves no trace; a miss replaces the old `Status note`; `not-run` is refused without `searched`; `--date` works only before the subcommand. Report: `docs/handoffs/2026-12-08-strict-review-skills-1-trials/ledger-trial.md`. No friction item is applied yet.
+
+**Size (2026-12-08):** `quick_validate` valid; privacy scan clean with no denylist loaded. `ledger.py` has no test suite in this repository; it was tested by hand in a scratch directory.
+
+**Left:** fix the tool and the text (handoff, next steps 2 and 3); replace the example check block in `assets/README.md`; seal; ask the author about `skill-final-review`; land.
